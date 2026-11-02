@@ -2,7 +2,7 @@
 -- El acceso de la app está limitado a usuarios autenticados (invitados por el administrador).
 create extension if not exists pgcrypto;
 create table if not exists public.requests (
- id text primary key, title text not null, type text not null default 'Pedido', status text not null default 'Pendiente', owner text not null default 'Equipo de Soporte', request_date date, due_date date, description text not null default '', next_step text, created_by uuid references auth.users(id) on delete set null default auth.uid(), created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+ id text primary key, title text not null, type text not null default 'Compromiso', status text not null default 'Pendiente', owner text not null default 'Equipo de Soporte', lead_name text, deliverables jsonb not null default '[]'::jsonb, request_date date, due_date date, description text not null default '', next_step text, created_by uuid references auth.users(id) on delete set null default auth.uid(), created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create table if not exists public.request_updates (
  id text primary key default gen_random_uuid()::text, request_id text not null references public.requests(id) on delete cascade, text text not null, next_step text, by_name text, by_email text, created_by uuid references auth.users(id) on delete set null default auth.uid(), created_at timestamptz not null default now()
@@ -64,5 +64,32 @@ create policy "board owner can mark password setup notices read" on public.accou
 do $$ begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='account_setup_events') then
   execute 'alter publication supabase_realtime add table public.account_setup_events';
+ end if;
+end $$;
+
+-- Avisos en la consola cuando un integrante inicia sesión.
+create table if not exists public.login_events (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ email text not null,
+ created_at timestamptz not null default now(),
+ read_at timestamptz
+);
+alter table public.login_events enable row level security;
+revoke all on public.login_events from anon;
+grant select, insert, update on public.login_events to authenticated;
+drop policy if exists "users can report their own sign in" on public.login_events;
+create policy "users can report their own sign in" on public.login_events for insert to authenticated
+ with check ((select auth.uid())=user_id and lower(email)=lower((select auth.jwt()->>'email')));
+drop policy if exists "board owner can read sign in notices" on public.login_events;
+create policy "board owner can read sign in notices" on public.login_events for select to authenticated
+ using (lower((select auth.jwt()->>'email'))='brando.cotufa@gmail.com');
+drop policy if exists "board owner can mark sign in notices read" on public.login_events;
+create policy "board owner can mark sign in notices read" on public.login_events for update to authenticated
+ using (lower((select auth.jwt()->>'email'))='brando.cotufa@gmail.com')
+ with check (lower((select auth.jwt()->>'email'))='brando.cotufa@gmail.com');
+do $$ begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='login_events') then
+  execute 'alter publication supabase_realtime add table public.login_events';
  end if;
 end $$;

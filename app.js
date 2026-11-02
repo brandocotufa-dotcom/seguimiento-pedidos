@@ -57,7 +57,7 @@
   function displayName(value,fallback='') {
     const raw=String(value||'').trim();
     const key=nameKey(raw);
-    const aliases={alejandra:'Alejandra Corredor',acorredor:'Alejandra Corredor',alejandracorredor:'Alejandra Corredor',fberto:'Fabrizio Berto',fabrizio:'Fabrizio Berto',fabrizioberto:'Fabrizio Berto',enasrala:'Estefania Nasrala',estefania:'Estefania Nasrala',estefanianasrala:'Estefania Nasrala'};
+    const aliases={alejandra:'Alejandra Corredor',acorredor:'Alejandra Corredor',alejandracorredor:'Alejandra Corredor',fberto:'Fabrizio Berto',fabrizio:'Fabrizio Berto',fabrizioberto:'Fabrizio Berto',enasrala:'Estefania Nasrala',estefania:'Estefania Nasrala',estefanianasrala:'Estefania Nasrala',dvarela:'Daniela Varela'};
     if(aliases[key])return aliases[key];
     if(raw.includes('@')&&nameKey(fallback)==='usuario')return 'Alejandra Corredor';
     return raw.includes('@')?(fallback||raw):(raw||fallback||'Equipo');
@@ -141,11 +141,27 @@
     dismiss.onclick=async()=>{const {error}=await client.from('account_setup_events').update({read_at:new Date().toISOString()}).eq('user_id',row.user_id);if(error){toast(`No se pudo cerrar el aviso: ${error.message}`);return;}line.remove();if(!box.children.length)box.hidden=true;};
     line.append(message,dismiss);box.append(line);
   }
+  function addLoginNotice(row) {
+    const box=$('accessNotice');box.hidden=false;
+    const line=document.createElement('div');line.className='access-notice-row';
+    const message=document.createElement('span');message.textContent=`${displayName(row.email)} ingresó a la plataforma · ${new Date(row.created_at).toLocaleString('es-AR')}.`;
+    const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='btn small';dismiss.textContent='Entendido';
+    dismiss.onclick=async()=>{const {error}=await client.from('login_events').update({read_at:new Date().toISOString()}).eq('id',row.id);if(error){toast(`No se pudo cerrar el aviso: ${error.message}`);return;}line.remove();if(!box.children.length)box.hidden=true;};
+    line.append(message,dismiss);box.append(line);
+  }
   async function loadAccessNotices() {
     if((session?.user?.email||'').toLowerCase()!==ownerEmail)return;
-    const {data,error}=await client.from('account_setup_events').select('user_id,email,created_at').is('read_at',null).order('created_at',{ascending:false});
-    if(error){toast(`No se pudieron revisar los avisos: ${error.message}`);return;}
-    $('accessNotice').replaceChildren();(data||[]).forEach(addAccessNotice);$('accessNotice').hidden=!(data||[]).length;
+    const [setup,logins]=await Promise.all([
+      client.from('account_setup_events').select('user_id,email,created_at').is('read_at',null).order('created_at',{ascending:false}),
+      client.from('login_events').select('id,email,created_at').is('read_at',null).order('created_at',{ascending:false})
+    ]);
+    const error=setup.error||logins.error;if(error){toast(`No se pudieron revisar los avisos: ${error.message}`);return;}
+    const box=$('accessNotice');box.replaceChildren();(setup.data||[]).forEach(addAccessNotice);(logins.data||[]).forEach(addLoginNotice);box.hidden=!box.children.length;
+  }
+  async function recordLoginNotice(user) {
+    const email=String(user?.email||'').toLowerCase();if(!email||email===ownerEmail)return;
+    const {error}=await client.from('login_events').insert({user_id:user.id,email});
+    if(error)console.warn('No se pudo registrar el ingreso en la consola.',error.message);
   }
   async function startBoard(user) {
     setLoggedIn(user);
@@ -156,7 +172,7 @@
       if((user.email||'').toLowerCase()===ownerEmail){
         await loadAccessNotices();
         if(accessChannel)await client.removeChannel(accessChannel);
-        accessChannel=client.channel('gauss-account-setup-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'account_setup_events'},payload=>{if(payload.new.email?.toLowerCase()!==ownerEmail)addAccessNotice(payload.new);}).subscribe();
+        accessChannel=client.channel('gauss-account-setup-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'account_setup_events'},payload=>{if(payload.new.email?.toLowerCase()!==ownerEmail)addAccessNotice(payload.new);}).on('postgres_changes',{event:'INSERT',schema:'public',table:'login_events'},payload=>{if(payload.new.email?.toLowerCase()!==ownerEmail)addLoginNotice(payload.new);}).subscribe();
       }
     } catch(e) { toast(`No se pudo cargar el tablero: ${e.message}`); }
   }
@@ -165,13 +181,13 @@
     client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
     $('loginForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');setBusy(b,true);clearError($('loginError'));const {error}=await client.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});setBusy(b,false,'Ingresar');if(error)showError($('loginError'),'No se pudo ingresar. Revisá el correo y la contraseña, o usá “Crear o recuperar mi contraseña”.');};
     $('resetPasswordBtn').onclick=async()=>{const email=$('loginEmail').value.trim();if(!email){showError($('loginError'),'Escribí tu correo para enviarte un enlace para crear o recuperar tu contraseña.');$('loginEmail').focus();return;}clearError($('loginError'));const b=$('resetPasswordBtn');b.disabled=true;const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});b.disabled=false;if(error)showError($('loginError'),`No se pudo enviar el enlace: ${error.message}`);else toast('Te enviamos un enlace al correo ingresado. Revisá también el spam.');};
-    $('passwordSetupForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');const password=$('newPassword').value;clearError($('passwordError'));if(password.length<8){showError($('passwordError'),'Usá una contraseña de al menos 8 caracteres.');return;}if(password!==$('confirmPassword').value){showError($('passwordError'),'Las contraseñas no coinciden.');return;}setBusy(b,true,'Guardar contraseña');const {error}=await client.auth.updateUser({password});setBusy(b,false,'Guardar contraseña');if(error){showError($('passwordError'),`No se pudo guardar: ${error.message}`);return;}if((session?.user?.email||'').toLowerCase()!==ownerEmail){const {error:noticeError}=await client.from('account_setup_events').insert({user_id:session.user.id,email:session.user.email});if(noticeError&&noticeError.code!=='23505')toast('La contraseña se guardó, pero no se pudo registrar el aviso al administrador.');}passwordSetupMode=false;activeSessionToken=session.access_token;history.replaceState(null,'',location.pathname+location.search);$('passwordSetupForm').reset();showLogin();await startBoard(session.user);toast('Contraseña guardada. Ya ingresaste al tablero.');};
+    $('passwordSetupForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');const password=$('newPassword').value;clearError($('passwordError'));if(password.length<8){showError($('passwordError'),'Usá una contraseña de al menos 8 caracteres.');return;}if(password!==$('confirmPassword').value){showError($('passwordError'),'Las contraseñas no coinciden.');return;}setBusy(b,true,'Guardar contraseña');const {error}=await client.auth.updateUser({password});setBusy(b,false,'Guardar contraseña');if(error){showError($('passwordError'),`No se pudo guardar: ${error.message}`);return;}await recordLoginNotice(session.user);passwordSetupMode=false;activeSessionToken=session.access_token;history.replaceState(null,'',location.pathname+location.search);$('passwordSetupForm').reset();showLogin();await startBoard(session.user);toast('Contraseña guardada. Ya ingresaste al tablero.');};
     $('signOutBtn').onclick=async()=>{await client.auth.signOut();};
     $('backupBtn').onclick=async()=>{try{await exportBackup();}catch(e){toast(`No se pudo exportar: ${e.message}`);}};
     $('importBtn').onclick=()=>$('importFile').click();
     $('importFile').onchange=async e=>{if(!e.target.files?.[0])return;try{await importBackup(e.target.files[0]);}catch(err){toast(`No se pudo importar: ${err.message}`);}e.target.value='';};
     $('loginEmail').value=new URLSearchParams(location.hash.slice(1)).get('email')||'';
-    client.auth.onAuthStateChange(async(event,newSession)=>{session=newSession;if(!session){activeSessionToken=null;setLoggedOut();return;}if(passwordSetupMode||event==='PASSWORD_RECOVERY'){passwordSetupMode=true;activeSessionToken=session.access_token;setLoggedOut();showPasswordSetup();return;}if(activeSessionToken===session.access_token)return;activeSessionToken=session.access_token;showLogin();await startBoard(session.user);});
+    client.auth.onAuthStateChange(async(event,newSession)=>{session=newSession;if(!session){activeSessionToken=null;setLoggedOut();return;}if(passwordSetupMode||event==='PASSWORD_RECOVERY'){passwordSetupMode=true;activeSessionToken=session.access_token;setLoggedOut();showPasswordSetup();return;}if(activeSessionToken===session.access_token)return;activeSessionToken=session.access_token;if(event==='SIGNED_IN')await recordLoginNotice(session.user);showLogin();await startBoard(session.user);});
     const {data:{session:existing}}=await client.auth.getSession();if(existing){session=existing;if(passwordSetupMode){activeSessionToken=existing.access_token;setLoggedOut();showPasswordSetup();}else{showLogin();if(activeSessionToken!==existing.access_token){activeSessionToken=existing.access_token;await startBoard(existing.user);}}}else{showLogin();}
     $('newBtn').onclick=()=>{$('requestForm').reset();$('requestDate').value=new Date().toISOString().slice(0,10);$('newDescriptionDetails').open=false;bindDeliverableEditor('newDeliverables',[]);$('formOverlay').classList.add('show');};
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));document.querySelectorAll('.overlay').forEach(o=>o.onclick=e=>{if(e.target===o)close(o.id);});
