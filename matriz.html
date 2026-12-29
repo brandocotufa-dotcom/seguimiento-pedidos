@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Matriz de riesgos · Gauss Sistemas</title>
+<link rel="stylesheet" href="gauss.css">
+<style>dialog .jx-radio{display:flex;gap:8px;align-items:flex-start;font-weight:400}@media (max-width:760px){#dMzImport #mzMapGrid{grid-template-columns:1fr}}</style></head><body>
+<div class="gate" id="gate" hidden></div>
+<div class="app" id="app" hidden><aside class="sidebar" id="side"></aside><main class="main"><div class="wrap">
+<div class="head"><div><div class="eyebrow">EQUIPO DE SOPORTE</div><h1>Matriz de riesgos</h1><p class="intro">Matriz preliminar de riesgos de soportes. Los datos son compartidos por el equipo; importá un Excel para recalcular todo con datos nuevos.</p></div><div class="toolbar"><button class="btn small" id="mzUndo" type="button" hidden>Deshacer importación</button><button class="btn small" id="mzRefresh" type="button">Actualizar datos</button><button class="btn primary" id="mzImportBtn" type="button">Importar Excel o JSON</button></div></div>
+<p class="sub" id="mzStatus" style="margin:0 0 14px">Cargando…</p>
+<div id="mzEmpty" class="footnote" hidden><b>Todavía no hay datos de la matriz.</b> Importá el archivo <code>matriz_datos_iniciales.json</code> con el botón “Importar Excel o JSON” (modo “Reemplazar todo”), o un Excel propio con una fila por etapa de cada soporte.</div>
+<div id="mzHost" style="border:1px solid #dce2e9;border-radius:14px;overflow:hidden" hidden></div>
+</div></main></div>
+<template id="mzTpl"><style>
+:host{display:block;--bg:#f3f6fb;--panel:#fff;--ink:#17243a;--muted:#64748b;--line:#e3e9f2;--blue:#2456a6;--navy:#132b4b;--red:#c53d4b;--amber:#d58a16;--green:#23845b;--shadow:0 8px 28px rgba(22,44,76,.07)}*{box-sizing:border-box}.mzbody{margin:0;background:var(--bg);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}header{background:linear-gradient(120deg,#132b4b,#2456a6);color:white;padding:28px max(24px,calc((100vw - 1400px)/2)) 24px}header h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#d9e6fb}.wrap{max-width:1400px;margin:auto;padding:22px}.notice{background:#fff8e8;border:1px solid #f0d59d;padding:13px 16px;border-radius:12px;margin-bottom:18px;color:#6d4a0b}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric{padding:18px}.metric .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.metric strong{display:block;font-size:29px;margin-top:5px}.metric small{color:var(--muted)}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}.panel{padding:20px;margin-bottom:16px}.panel h2{font-size:18px;margin:0 0 14px}.barrow{display:grid;grid-template-columns:minmax(150px,1.2fr) 3fr 48px;gap:10px;align-items:center;margin:9px 0}.barbg{height:10px;background:#edf1f7;border-radius:9px;overflow:hidden}.bar{height:100%;background:#4778c7;border-radius:9px}.barrow .name{font-size:12px}.barrow b{text-align:right;font-size:12px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 14px}.filters input,.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);min-width:170px}.tablewrap{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f8fc;position:sticky;top:0;z-index:1;color:#44546b}tr:hover td{background:#f8fbff}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#edf3ff;color:#2456a6}.risk{border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0}.riskhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.risk h3{font-size:15px;margin:0}.risk p{color:#526176;margin:9px 0}.risk .meta{font-size:12px;color:var(--muted)}.tag{font-weight:700;border-radius:6px;padding:4px 7px;font-size:11px;white-space:nowrap}.tag.high{background:#fff0dc;color:#925500}.tag.critical{background:#ffe6e8;color:#a32232}.tag.medium{background:#eaf1ff;color:#28549a}.small{font-size:12px;color:var(--muted)}.heat{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.heat div{padding:12px 5px;text-align:center;border-radius:8px;font-size:11px}.heat .low{background:#e2f2e9}.heat .med{background:#fff2d7}.heat .hi{background:#ffe4d6}.heat .crit{background:#ffdadd}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{border:1px solid var(--line);background:white;padding:9px 14px;border-radius:9px;cursor:pointer;color:var(--ink)}.tabs button.active{background:var(--blue);color:white}.section{display:none}.section.active{display:block}.foot{color:var(--muted);font-size:11px;margin:16px 0 30px}.btn{border:0;background:var(--blue);color:#fff;padding:9px 13px;border-radius:8px;cursor:pointer}.detail{white-space:pre-wrap;max-width:560px;max-height:180px;overflow:auto}.modal{display:none;position:fixed;inset:0;background:#0b1a2c99;z-index:5;padding:4vh 3vw}.modal .box{background:white;border-radius:14px;max-width:900px;margin:auto;padding:22px;max-height:92vh;overflow:auto}.close{float:right;border:0;background:#eef2f7;padding:7px 12px;border-radius:8px;cursor:pointer}@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.barrow{grid-template-columns:110px 1fr 35px}}
+#riskmap{width:100%;min-height:590px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}#riskmap svg{width:100%;height:590px;display:block}.mapaxis{stroke:#17243a;stroke-width:2.5}.mapgrid{stroke:#e6ebf2;stroke-width:1;stroke-dasharray:4 5}.maplabel{font-size:13px;fill:#334155;font-weight:600}.mapdot{cursor:pointer;stroke:#fff;stroke-width:2.5}.mapdot:hover{stroke:#17243a;stroke-width:3}.mapdetail{margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;min-height:80px}
+
+.risk-explainer{background:#eef5ff;border:1px solid #c8d9f2;border-radius:10px;padding:13px 16px;margin:10px 0 16px;line-height:1.55;color:#243b5a}.support-links{max-height:480px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px}.support-link-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px solid #edf0f4;font-size:13px}.support-link-row:last-child{border-bottom:0}.support-link-row span{min-width:0}.support-link-row .btn{white-space:nowrap;flex-shrink:0}
+
+.criteria-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.criteria-panel h3{margin:0 0 12px}.criteria-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:22px}.criteria-grid h4{margin:4px 0 8px;color:#1e3a5f}.criteria-grid p,.criteria-grid li{font-size:13px;line-height:1.55;color:#475569}.criteria-grid ul{padding-left:20px;margin:8px 0}.map-shell{width:100%;max-width:1050px;margin:0 auto;overflow:hidden;border:0;border-radius:0;background:transparent}.map-shell svg{width:100%;height:auto;display:block}.map-caption{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 8px;background:transparent;border:0;font-size:12px;color:#475569}.map-risk-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:14px}.map-risk-index button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 12px;cursor:pointer;color:var(--ink)}.map-risk-index button:hover{border-color:var(--blue);background:#f7faff}.map-risk-index .idx-name{font-weight:600;font-size:12px}.map-risk-index .idx-meta{font-size:11px;color:var(--muted);white-space:nowrap}.mapmarker{cursor:pointer;transition:stroke .15s;transform-box:fill-box}.mapmarker:hover{stroke:#17243a;stroke-width:3}.risk-number{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin-right:9px;border-radius:6px;background:#24476b;color:#fff;font-size:12px;font-weight:800;flex:0 0 auto}.map-risk-index .idx-name{display:flex;align-items:center}.mapquadrant{font-size:15px;font-weight:700;letter-spacing:.4px}.maptick{font-size:12px;fill:#475569}.map-axis-title{font-size:15px;fill:#17243a;font-weight:800;letter-spacing:.6px}.map-axis-sub{font-size:11px;fill:#64748b}
+@media(max-width:760px){.criteria-grid{grid-template-columns:1fr}.map-risk-index{grid-template-columns:1fr}}
+
+.criticality-editor{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+.criticality-editor select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-weight:600}
+.tag.low{background:#e8f5e9;color:#216e39}
+#riskmap{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.criticality-editor{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px}.criticality-editor select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;background:white}.criticality-editor .small{font-size:12px;color:#64748b}#riskmap svg{max-width:100%;height:auto;min-height:440px}.map-risk-index button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.idx-name{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.idx-meta{white-space:nowrap;font-size:12px;color:#64748b}@media(max-width:700px){#riskmap svg{min-height:300px}.idx-meta{white-space:normal}} 
+.map-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1050px;margin:4px auto 16px}.map-summary-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;text-align:center}.map-summary-card b{display:block;font-size:24px;color:#17365d;line-height:1.2}.map-summary-card span{display:block;color:#64748b;font-size:12px;margin-top:4px}.map-method{max-width:1050px;margin:16px auto;padding:15px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;color:#475569}.map-method p{margin:7px 0}.map-method small{font-size:11px;color:#64748b}.map-risk-index{max-width:1050px;margin:14px auto 0}.map-risk-index button{padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;text-align:left}.map-risk-index button:hover{background:#f8fafc;border-color:#94a3b8}.map-risk-index .idx-meta{min-width:110px;text-align:right}@media(max-width:700px){.map-summary{grid-template-columns:1fr}.map-risk-index button{align-items:flex-start}.map-risk-index .idx-meta{min-width:80px}}
+
+.risk-editors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}.risk-editors .criticality-editor{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#f7f9fc;border:1px solid #dce3ec;border-radius:10px;padding:11px}.risk-editors select{max-width:100%;min-width:190px;padding:8px;border:1px solid #b9c5d3;border-radius:7px;background:#fff}.risk-editors .small{line-height:1.35}
+</style><div class="mzbody"><header><h1>Matriz preliminar de riesgos · Gauss Sistemas</h1><p>Análisis de soportes técnicos 2026 · Consolidación por número único de soporte</p></header><main class="wrap"><div class="panel" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px"><div><b>Período de análisis</b><div class="small">El filtro actualiza indicadores, clasificaciones, clientes, mapa y soportes.</div></div><select id="periodfilter" style="padding:11px 14px;border:1px solid var(--line);border-radius:9px;min-width:220px"><option value="all">Todo el período disponible</option></select><span class="small" id="periodhint"></span></div><div class="grid" id="metrics"></div><div class="tabs"><button class="active" data-tab="overview">Resumen</button><button data-tab="map">Mapa de frecuencia y criticidad</button><button data-tab="risks">Registro de riesgos</button><button data-tab="supports">Soportes únicos</button></div>
+<section class="section active" id="overview"><div class="layout"><div class="panel"><h2>Clasificaciones con mayor recurrencia</h2><div id="cats"></div></div><div class="panel"><h2>Mapa de calor orientativo</h2><p class="small">No es una calificación definitiva: la frecuencia se estima desde el volumen de casos; el impacto requiere validación.</p><div class="heat" id="heat"></div><h2 style="margin-top:20px">Clientes con más soportes</h2><div id="clients"></div></div></div></section>
+<section class="section" id="map"><div class="panel"><h2>Mapa de frecuencia y criticidad</h2><p class="small">Cada punto representa un riesgo preliminar. La matriz se divide en cuatro cuadrantes usando únicamente los ejes centrales. Los valores bajos quedan del lado negativo y los altos del lado positivo: arriba/derecha combina alta frecuencia y alta criticidad. Seleccioná un punto para ver su detalle.</p><div class="risk-explainer"><b>Cómo leer el gráfico:</b> el eje Y (vertical) muestra la <b>frecuencia</b>: cantidad de soportes únicos del tema en el período. El eje X (horizontal) muestra la <b>criticidad</b>: gravedad del efecto sobre la operatoria del cliente. Arriba = más casos; a la derecha = mayor gravedad.</div>
+<div class="criteria-panel"><h3>Cómo se determina cada dimensión</h3><div class="criteria-grid">
+<div><h4>Frecuencia · dato objetivo</h4><p>Se cuenta cada número de soporte una sola vez, aunque tenga varias filas o etapas. La línea horizontal separa frecuencia relativamente alta y baja usando la mediana de los temas visibles en el período elegido.</p></div>
+<div><h4>Criticidad · impacto en el cliente</h4><ul><li><b>5 · Crítica:</b> el cliente no puede facturar, no puede ingresar, no puede utilizar el sistema o tiene un error bloqueante que impide operar.</li><li><b>4 · Alta:</b> una función central está severamente afectada o la operatoria queda muy limitada, aunque exista alguna alternativa.</li><li><b>3 · Media:</b> hay una afectación parcial que dificulta o demora el trabajo, pero el cliente puede continuar.</li><li><b>2 · Baja:</b> consulta, ajuste o pedido frecuente de la operatoria diaria sin bloqueo.</li><li><b>1 · Muy baja:</b> consulta informativa o mejora menor, sin afectación operativa.</li></ul></div></div>
+<p><b>Regla importante:</b> la cantidad de soportes no aumenta la criticidad. Un pedido puede ser muy frecuente y seguir siendo de baja criticidad si no bloquea la operatoria. La criticidad automática se marca como <b>preliminar</b> y se basa en evidencia textual explícita; los casos dudosos deben validarse manualmente.</p></div><div id="riskmap"></div><div class="mapdetail" id="mapdetail">Seleccioná un riesgo del gráfico para consultar su fundamento.</div></div></section><section class="section" id="risks"><div class="panel"><h2>Registro preliminar de riesgos</h2><p class="small">La matriz toma las categorías que aparecen en “Clasificaciones con mayor recurrencia” del Resumen. Cada punto representa una categoría y su cantidad de soportes únicos; la frecuencia no determina la criticidad.</p><p class="small">En cada riesgo, tocá el botón “Ver soportes (n)” para abrir los números de soporte incluidos y consultar el detalle de cada caso.</p><div id="risklist"></div></div></section>
+<section class="section" id="supports"><div class="panel"><h2>Explorador de soportes consolidados</h2><p class="small">Un número de soporte = un caso. Los textos de PDS, AYS, SOL y cualquier etapa adicional se conservan dentro del mismo registro.</p><div class="filters"><input id="q" placeholder="Buscar número, cliente, texto…"/><select id="catfilter"><option value="">Todas las clasificaciones</option></select><select id="clientfilter"><option value="">Todos los clientes</option></select><button class="btn" id="export">Exportar soportes filtrados CSV</button></div><div class="tablewrap"><table><thead><tr><th>N.º soporte</th><th>Fecha</th><th>Cliente</th><th>Clasificación</th><th>Tarea</th><th>Filas originales</th><th>Detalle</th></tr></thead><tbody id="supportrows"></tbody></table></div><p class="small" id="shown"></p><div id="supportpagination" class="filters" style="justify-content:center;align-items:center;margin-top:10px"></div></div></section>
+</main><div class="modal" id="modal"><div class="box"><button class="close" onclick="mzCloseModal()">Cerrar</button><div id="modalbody"></div></div></div>
+</div></template>
+<dialog id="dMzImport" style="width:min(760px,95vw)"><form id="fMzImport" onsubmit="return false"><h2>Importar datos de la matriz</h2>
+  <p style="margin:0;color:#59687b;font-size:13px">Subí un Excel (.xlsx / .xls) o CSV con <b>una fila por etapa</b> de cada soporte (por ejemplo AYS, PDS, SOL), o el respaldo en JSON. Las filas se agrupan por número de soporte y la matriz se recalcula con esos datos, que quedan guardados para todo el equipo.</p>
+  <label class="f">Archivo<input type="file" id="mzFile" accept=".xlsx,.xls,.csv,.txt,.json"></label>
+  <label class="f" id="mzSheetWrap" hidden>Hoja<select id="mzSheet"></select></label>
+  <div id="mzMapBox" hidden><b style="font-size:13px">Columnas del archivo</b><p style="margin:2px 0 8px;color:#59687b;font-size:12px">Las detecté automáticamente; corregí las que no coincidan. Con * son obligatorias.</p><div id="mzMapGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div></div>
+  <div class="f"><b>¿Qué hacer con lo importado?</b>
+   <label class="jx-radio"><input type="radio" name="mzMode" value="merge" checked><span><b>Agregar y actualizar:</b> los soportes con el mismo número se reemplazan por los del archivo y los nuevos se suman.</span></label>
+   <label class="jx-radio"><input type="radio" name="mzMode" value="replace"><span><b>Reemplazar todo:</b> la matriz se recalcula solo con los datos del archivo.</span></label></div>
+  <div id="mzPreview" style="font-size:13px;color:#26384f;background:#f1f4f8;border-radius:9px;padding:10px 12px"></div>
+  <div class="acts"><button type="button" class="btn" data-dclose>Cancelar</button><button type="button" class="btn primary" id="mzApply" disabled>Aplicar importación</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="gauss-shared.js"></script>
+<script>
+/* Matriz de riesgos · datos compartidos en Supabase + importación de Excel / JSON */
+(function () {
+  const G = window.Gauss, esc = G.esc, uid = G.uid, toast = G.toast, $ = id => document.getElementById(id);
+  const fmtN = n => Number(n || 0).toLocaleString("es-AR");
+  function mzMake(MZR,D,HOOKS){
+let MZ_YEAR='2026';
+const fmt=n=>Number(n||0).toLocaleString('es-AR');
+function metrics(){let s=D.summary;MZR.getElementById('metrics').innerHTML=[['Soportes únicos',fmt(s.unique),'conteo por número de soporte'],['Filas originales',fmt(s.rows),'etapas y movimientos del desglose'],['Clientes',fmt(s.clients),'identificadores de cliente'],['Horas registradas',fmt(s.hours_total)+' h','valor total de horas informado']].map(a=>`<div class="card metric"><div class="label">${a[0]}</div><strong>${a[1]}</strong><small>${a[2]}</small></div>`).join('')}
+function bars(el,arr,max,label){MZR.getElementById(el).innerHTML=arr.map(a=>`<div class="barrow"><span class="name" title="${a.name}">${a.name}</span><div class="barbg"><div class="bar" style="width:${Math.max(1,a.count/max*100)}%"></div></div><b>${fmt(a.count)}</b></div>`).join('')}
+function render(){metrics();bars('cats',D.categories.slice(0,15),D.categories[0].count);bars('clients',D.clients.slice(0,10),D.clients[0].count);bars('months',D.summary.month_counts,Math.max(...D.summary.month_counts.map(x=>x.count)));MZR.getElementById('risklist').innerHTML=activeRisks().map(r=>`<div class="risk"><div class="riskhead"><div><h3>${r.id} · ${r.title}</h3><div class="meta">${r.area} · Categoría: ${r.title}</div></div><span class="tag ${r.impact_value===5?'critical':r.impact_value===4?'high':r.impact_value===3?'medium':'low'}">Criticidad: ${r.impact}</span></div><p>${r.description}</p><div class="meta"><b>${fmt(r.count)} soportes únicos</b> de esta categoría</div><div class="risk-editors"><label class="criticality-editor"><b>Criticidad / impacto:</b> <select class="risk-criticality" data-category="${r.key.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${Object.entries(IMPACT_LABELS).map(([v,l])=>`<option value="${v}" ${Number(v)===r.impact_value?'selected':''}>${v} · ${l}</option>`).join('')}</select><span class="small">${r.impact_basis}</span></label><label class="criticality-editor"><b>Frecuencia:</b> <select class="risk-frequency" data-category="${r.key.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${['Muy baja','Baja','Media','Alta','Muy alta'].map((l,i)=>`<option value="${i+1}" ${i+1===r.frequency_value?'selected':''}>${i+1} · ${l}</option>`).join('')}</select><span class="small">${r.frequency_basis} ${fmt(r.count)} soportes en el período.</span></label></div><p><b>Acción sugerida:</b> ${r.action}</p></div>`).join('');MZR.getElementById('heat').innerHTML='<div class="small" style="grid-column:1/-1">La matriz representa las categorías del ranking “Clasificaciones con mayor recurrencia” del Resumen. Cada categoría conserva sus soportes originales; la criticidad se evalúa por impacto operativo, no por cantidad.</div>'+D.risks.map(r=>`<div class="risk" style="grid-column:1/-1;margin:3px 0;padding:8px"><b>${r.id}</b> · ${r.level} · ${r.score}/25<br><span class="small">P ${r.probability_value}/5 × I ${r.impact_value}/5 · ${r.title}</span></div>`).join('');renderSupports();renderRiskMap();}
+let supportPage=0;const SUPPORT_PAGE_SIZE=100;
+function renderSupports(){let q=MZR.getElementById('q').value.toLowerCase(),c=MZR.getElementById('catfilter').value,cl=MZR.getElementById('clientfilter').value;let arr=periodSupports().filter(s=>(!c||s.categoria===c)&&(!cl||s.cliente_id.split(' / ').includes(cl))&&(!q||[s.numero,s.cliente,s.cliente_id,s.categoria,s.tarea,s.detalle.map(d=>d.text).join(' ')].join(' ').toLowerCase().includes(q)));const pages=Math.max(1,Math.ceil(arr.length/SUPPORT_PAGE_SIZE));supportPage=Math.max(0,Math.min(supportPage,pages-1));const start=supportPage*SUPPORT_PAGE_SIZE,visible=arr.slice(start,start+SUPPORT_PAGE_SIZE);MZR.getElementById('supportrows').innerHTML=visible.map(s=>`<tr><td><b>${s.numero}</b></td><td>${s.fecha||s.fecha_original}</td><td>${s.cliente}</td><td>${s.categoria}</td><td>${s.tarea}</td><td>${s.filas_origen}</td><td><button class="btn" onclick="showDetail('${s.numero}')">Ver detalle</button></td></tr>`).join('');MZR.getElementById('shown').textContent=arr.length?`Mostrando ${fmt(start+1)}–${fmt(Math.min(start+visible.length,arr.length))} de ${fmt(arr.length)} soportes filtrados · Página ${supportPage+1} de ${pages}.`:'No hay soportes para los filtros seleccionados.';MZR.getElementById('supportpagination').innerHTML=pages>1?`<button class="btn" data-page="${supportPage-1}" ${supportPage===0?'disabled':''}>Anterior</button><span class="small">Página ${supportPage+1} / ${pages}</span><button class="btn" data-page="${supportPage+1}" ${supportPage>=pages-1?'disabled':''}>Siguiente</button>`:'';}
+function showDetail(n){const s=D.supports.find(x=>String(x.numero)===String(n));if(!s){MZR.getElementById('modalbody').innerHTML=`<h2>Soporte ${String(n)}</h2><p>No se encontró el detalle de este soporte en la base cargada.</p>`;MZR.getElementById('modal').style.display='block';return;}const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');MZR.getElementById('modalbody').innerHTML=`<h2>Soporte ${esc(s.numero)}</h2><p><b>${esc(s.cliente)}</b> · ${esc(s.fecha||s.fecha_original)}</p><p><b>Clasificación:</b> ${esc(s.categoria)}<br><b>Tarea:</b> ${esc(s.tarea)}<br><b>Responsable:</b> ${esc(s.responsable)}<br><b>Canal:</b> ${esc(s.canal)}<br><b>Horas:</b> ${esc(s.horas)}<br><b>Filas consolidadas:</b> ${esc(s.filas_origen)}</p>${(s.detalle||[]).map(d=>`<div class="risk"><b>${esc(d.stage)} · ${esc(d.date)} · ${esc(d.responsable)}</b><div class="detail">${esc(d.text)}</div></div>`).join('')}`;MZR.getElementById('modal').style.display='block'}
+MZR.getElementById('risklist').addEventListener('change',e=>{if(e.target.matches('.risk-criticality')){setRiskOverride(e.target.dataset.category,e.target.value);render();}if(e.target.matches('.risk-frequency')){setFrequencyOverride(e.target.dataset.category,e.target.value);render();}});
+MZR.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{MZR.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));MZR.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');MZR.getElementById(b.dataset.tab).classList.add('active')});['q','catfilter','clientfilter'].forEach(id=>MZR.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{supportPage=0;renderSupports()}));MZR.getElementById('supportpagination').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b||b.disabled)return;supportPage=Number(b.dataset.page);renderSupports()});MZR.getElementById('export').onclick=()=>{let q=MZR.getElementById('q').value.toLowerCase(),c=MZR.getElementById('catfilter').value,cl=MZR.getElementById('clientfilter').value;let arr=periodSupports().filter(s=>(!c||s.categoria===c)&&(!cl||s.cliente_id.split(' / ').includes(cl))&&(!q||JSON.stringify(s).toLowerCase().includes(q)));let rows=[['numero','fecha','cliente_id','cliente','categoria','tarea','responsable','canal','horas','filas_origen','etapas','detalle'],...arr.map(s=>[s.numero,s.fecha,s.cliente_id,s.cliente,s.categoria,s.tarea,s.responsable,s.canal,s.horas,s.filas_origen,s.etapas,s.detalle.map(d=>d.stage+': '+d.text).join(' | ')])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');mzSaveFile('soportes_unicos_filtrados.csv','\ufeff'+csv)};// Filtro global por período. Se cuenta cada número de soporte una sola vez.
+const MONTHS_ES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function parseStageDate(v){if(!v)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=String(v).match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/);if(!m)return '';const mons={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};const mm=mons[m[2]];if(!mm)return '';const yy=Number(m[3]),yyyy=yy>=70?1900+yy:2000+yy;return `${yyyy}-${mm}-${String(m[1]).padStart(2,'0')}`;}
+function supportMonth(s){const dates=(s.detalle||[]).map(d=>parseStageDate(d.date)).filter(x=>x&&x.startsWith(MZ_YEAR+'-')).sort();if(dates.length)return dates[0].slice(0,7);if(s.fecha&&s.fecha.startsWith(MZ_YEAR+'-'))return s.fecha.slice(0,7);return '';}
+function currentPeriod(){return MZR.getElementById('periodfilter').value||'all'}
+function periodSupports(){const per=currentPeriod();return D.supports.filter(s=>per==='all'||supportMonth(s)===per)}
+function supportText(s){return [s.tarea||'',...(s.detalle||[]).map(d=>(d.text||''))].join(' ').toLowerCase();}
+function impactAssessment(cases){
+ const text=cases.map(s=>supportText(s)).join(' ');
+ const criticalPatterns=[/no puede facturar/,/no pueden facturar/,/no permite facturar/,/impide facturar/,/imposibilidad de facturar/,/no puede ingresar/,/no pueden ingresar/,/no permite ingresar/,/no puede acceder al sistema/,/no pueden acceder al sistema/,/no puede utilizar el sistema/,/no puede usar el sistema/,/sistema ca[ií]do/,/sistema no funciona/,/error bloqueante/,/bloquea la operatoria/,/bloqueante/];
+ const highPatterns=[/no emite comprobantes/,/no genera comprobantes/,/no permite emitir/,/no procesa comprobantes/,/interrumpe la operatoria/,/operatoria detenida/,/servicio interrumpido/,/funcionalidad principal.*no funciona/];
+ const mediumPatterns=[/error(es)? .*afecta/,/funciona parcialmente/,/demora.*proceso/,/inconsistencia.*impide/,/no permite completar/];
+ if(criticalPatterns.some(p=>p.test(text))) return {value:5,label:'Crítica',basis:'Se encontraron expresiones explícitas de bloqueo de facturación, acceso o uso del sistema. Revisar los soportes señalados para confirmar el contexto.'};
+ if(highPatterns.some(p=>p.test(text))) return {value:4,label:'Alta',basis:'Se encontraron referencias a fallas de funciones centrales o interrupción de operatoria.'};
+ if(mediumPatterns.some(p=>p.test(text))) return {value:3,label:'Media',basis:'Se encontraron referencias a afectaciones parciales o demoras operativas.'};
+ const routine=/consulta|asesoramiento|listado|formulario|ajuste|configuraci[oó]n|pedido|mejora|capacitaci[oó]n|uso|impresi[oó]n/;
+ if(routine.test(text)) return {value:2,label:'Baja',basis:'Los textos describen consultas, ajustes o pedidos de operatoria diaria; no aparece evidencia explícita de bloqueo.'};
+ return {value:2,label:'Baja · a validar',basis:'No hay evidencia textual suficiente para afirmar que el caso haya bloqueado la operatoria. Se asigna provisionalmente baja y requiere revisión.'};
+}
+const RISK_OVERRIDES_KEY='gauss_risk_criticality_v1';
+const RISK_FREQUENCY_KEY='gauss_risk_frequency_v1';
+let RISK_MEMORY_OVERRIDES={},RISK_MEMORY_FREQUENCY={};
+function getFrequencyOverrides(){try{return {...RISK_MEMORY_FREQUENCY,...JSON.parse(localStorage.getItem(RISK_FREQUENCY_KEY)||'{}')}}catch(e){return {...RISK_MEMORY_FREQUENCY}}}
+function setFrequencyOverride(category,value){const o=getFrequencyOverrides();o[category]=Number(value);RISK_MEMORY_FREQUENCY=o;try{localStorage.setItem(RISK_FREQUENCY_KEY,JSON.stringify(o))}catch(e){/* La edición sigue activa durante esta sesión aunque el navegador bloquee el almacenamiento local. */}}
+function getRiskOverrides(){try{return {...RISK_MEMORY_OVERRIDES,...JSON.parse(localStorage.getItem(RISK_OVERRIDES_KEY)||'{}')}}catch(e){return {...RISK_MEMORY_OVERRIDES}}}
+function setRiskOverride(category,value){const o=getRiskOverrides();o[category]=Number(value);RISK_MEMORY_OVERRIDES=o;try{localStorage.setItem(RISK_OVERRIDES_KEY,JSON.stringify(o))}catch(e){/* La edición sigue activa durante esta sesión aunque el navegador bloquee el almacenamiento local. */}}
+const IMPACT_LABELS={1:'Muy baja',2:'Baja · No crítico',3:'Media',4:'Alta',5:'Crítica'};
+function taskKey(s){
+ // Agrupación semántica por problema real descrito en el soporte. La clasificación
+ // administrativa nunca interviene en la clave de agrupación.
+ const raw=[s.tarea||'',...(s.detalle||[]).map(d=>d.text||'')].join(' ');
+ const t=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+ const has=(re)=>re.test(t);
+ // CAE: fallos cuyo registro/log desaparece, se borra o no queda persistido.
+ if(has(/\bcae\b/) && has(/\b(log|logs|registro|registros|historial|archivo|archivos)\b/) && has(/\b(borr|elimin|desapare|pierde|perdid|no queda|no se guarda|no registra|limpia|limpieza)\w*/)) return 'problema_cae_log_desaparece';
+ // Sistema trabado/colgado/tildado: distintas expresiones del mismo síntoma.
+ if(has(/\b(sistema|eiffel|aplicacion)\b/) && has(/\b(trabad|colgad|tildad|congelad|freezad|no responde|sin responder|se cuelga|se tilda|queda pegad|queda congelad|queda trabad)\w*/)) return 'sistema_sin_respuesta';
+ // Mantener una clave normalizada del motivo de la tarea para los demás casos.
+ return String(s.tarea||'Sin título de soporte').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function activeRisks(){
+ const a=periodSupports(),overrides=getRiskOverrides(),freqOverrides=getFrequencyOverrides();
+ const top=(D.summary.top_category||[]).map(x=>x.name);
+ const prior=new Map((D.risks||[]).map(r=>[r.category,r]));
+ const ranked=top.map(name=>({name,cases:a.filter(s=>String(s.categoria||'')===name)})).filter(x=>x.cases.length>0);
+ const counts=ranked.map(x=>x.cases.length).sort((x,y)=>x-y);
+ return ranked.map(({name,cases},i)=>{
+   const key='category::'+name,old=prior.get(name),auto=old?Number(old.impact_value):2;
+   const impact_value=Number(overrides[key]??auto);
+   const rank=counts.filter(n=>n<=cases.length).length/Math.max(1,counts.length);
+   const autoFreq=Math.max(1,Math.min(5,Math.ceil(rank*5)));
+   const frequency_value=Number(freqOverrides[key]??autoFreq);
+   const title=name;
+   return {id:'R-'+String(i+1).padStart(2,'0'),key,category:name,title,area:'Clasificación de soporte · recurrencia',count:cases.length,
+     impact_value,impact:IMPACT_LABELS[impact_value]||'Sin evaluar',
+     impact_basis:overrides[key]!==undefined?'Criticidad definida manualmente.':(old?'Valor preliminar heredado del análisis anterior; validar con los casos.':'Criticidad pendiente de evaluación; no se presume crítica por su frecuencia.'),
+     frequency_value,frequency:({1:'Muy baja',2:'Baja',3:'Media',4:'Alta',5:'Muy alta'})[frequency_value],
+     frequency_basis:freqOverrides[key]!==undefined?'Frecuencia definida manualmente.':'Frecuencia calculada por cantidad de soportes únicos de esta categoría.',
+     description:`La categoría “${name}” reúne ${cases.length} soportes únicos en el período. La matriz toma exactamente las categorías del apartado “Clasificaciones con mayor recurrencia” del Resumen.`,
+     action:old?.action||'Revisar los soportes de esta categoría, identificar los motivos que se repiten y determinar si requieren una acción correctiva o preventiva.',
+     status:'Análisis por categoría de recurrencia; criticidad preliminar y editable.'};
+ });
+}
+function metrics(){const a=periodSupports(),clients=new Set(a.flatMap(s=>(s.cliente_id||'').split(' / ').filter(Boolean))),hours=a.reduce((n,s)=>n+(Number(s.horas)||0),0);MZR.getElementById('metrics').innerHTML=[['Soportes únicos',fmt(a.length),'casos consolidados por número'],['Filas originales',fmt(a.reduce((n,s)=>n+(Number(s.filas_origen)||0),0)),'etapas incluidas en los soportes'],['Clientes',fmt(clients.size),'clientes con actividad'],['Horas registradas',fmt(hours.toFixed(2))+' h','horas de los soportes del período']].map(x=>`<div class="card metric"><div class="label">${x[0]}</div><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');}
+function renderRiskMap(){
+ const el=MZR.getElementById('riskmap');if(!el)return;const risks=activeRisks();
+ if(!risks.length){el.innerHTML='<p class="small" style="padding:30px">No hay riesgos asociados a soportes en este período.</p>';return;}
+ const ordered=risks.slice().sort((a,b)=>b.count-a.count);
+ const W=980,H=650,L=105,R=42,T=62,B=108,pw=W-L-R,ph=H-T-B;
+ const cx=L+pw/2,cy=T+ph/2;
+ // Escala centrada: 1-2 quedan del lado negativo, 4-5 del positivo y 3 sobre el eje.
+ const x=v=>cx+((Math.max(1,Math.min(5,Number(v)||3))-3)/2)*(pw/2-24);
+ const y=v=>cy-((Math.max(1,Math.min(5,Number(v)||3))-3)/2)*(ph/2-24);
+ const bandNames={1:'Muy baja',2:'Baja',3:'Media',4:'Alta',5:'Muy alta'};
+ let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Matriz de cuatro cuadrantes. Eje horizontal criticidad: baja a la izquierda y alta a la derecha. Eje vertical frecuencia: baja abajo y alta arriba. Los puntos en el cuadrante superior derecho combinan alta frecuencia y alta criticidad.">`;
+ // Solo los dos ejes centrales; sin marco, cuadrícula ni fondos de cuadrantes.
+ svg+=`<line x1="${L}" y1="${cy}" x2="${W-R}" y2="${cy}" class="mapaxis"/><line x1="${cx}" y1="${T}" x2="${cx}" y2="${T+ph}" class="mapaxis"/>`;
+ // Marcas discretas sobre los ejes: negativo, centro y positivo.
+ const ticks=[{v:1,label:'−2'},{v:2,label:'−1'},{v:3,label:'0'},{v:4,label:'+1'},{v:5,label:'+2'}];
+ ticks.forEach(t=>{const xx=x(t.v),yy=y(t.v);svg+=`<line x1="${xx}" y1="${cy-5}" x2="${xx}" y2="${cy+5}" stroke="#64748b" stroke-width="1.2"/><text class="maptick" x="${xx}" y="${cy+23}" text-anchor="middle">${t.label}</text><line x1="${cx-5}" y1="${yy}" x2="${cx+5}" y2="${yy}" stroke="#64748b" stroke-width="1.2"/><text class="maptick" x="${cx-13}" y="${yy+4}" text-anchor="end">${t.label}</text>`;});
+ // Identificación de cuadrantes sin recuadros ni bordes.
+ svg+=`<g class="mapquadrant" text-anchor="middle"><text x="${(L+cx)/2}" y="${T+18}" fill="#39734f">ALTA FRECUENCIA · BAJA CRITICIDAD</text><text x="${(cx+W-R)/2}" y="${T+18}" fill="#b42332">ALTA FRECUENCIA · ALTA CRITICIDAD</text><text x="${(L+cx)/2}" y="${T+ph-12}" fill="#64748b">BAJA FRECUENCIA · BAJA CRITICIDAD</text><text x="${(cx+W-R)/2}" y="${T+ph-12}" fill="#a34d16">BAJA FRECUENCIA · ALTA CRITICIDAD</text></g>`;
+ svg+=`<text class="map-axis-title" x="${L+pw/2}" y="${H-48}" text-anchor="middle">CRITICIDAD · IMPACTO OPERATIVO</text><text class="map-axis-sub" x="${L+18}" y="${cy+38}" text-anchor="start">− Baja</text><text class="map-axis-sub" x="${W-R-18}" y="${cy+38}" text-anchor="end">Alta +</text><text class="map-axis-title" transform="translate(28 ${T+ph/2}) rotate(-90)" text-anchor="middle">FRECUENCIA</text><text class="map-axis-sub" transform="translate(53 ${T+24}) rotate(-90)" text-anchor="start">Alta +</text><text class="map-axis-sub" transform="translate(53 ${T+ph-24}) rotate(-90)" text-anchor="end">− Baja</text>`;
+ const offsets=[[0,0],[14,0],[-14,0],[0,14],[0,-14],[14,14],[-14,14],[14,-14],[-14,-14],[28,0],[-28,0],[0,28],[0,-28],[28,14],[-28,14],[28,-14],[-28,-14]];const placed=[];
+ risks.forEach(r=>{const f=r.frequency_value,px=x(r.impact_value),py=y(f);let q={x:px,y:py};for(const [dx,dy] of offsets){const c={x:px+dx,y:py+dy};if(c.x<L+10||c.x>W-R-10||c.y<T+10||c.y>T+ph-10)continue;if(placed.every(z=>Math.hypot(z.x-c.x,z.y-c.y)>25)){q=c;break;}}placed.push(q);
+ const color=r.impact_value>=5?'#c62828':r.impact_value>=4?'#ef6c00':r.impact_value>=3?'#d5a313':'#2e8b57';
+ if(Math.hypot(q.x-px,q.y-py)>2)svg+=`<line x1="${px}" y1="${py}" x2="${q.x}" y2="${q.y}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+ svg+=`<g tabindex="0" role="button" aria-label="${r.title}: ${r.count} soportes únicos, frecuencia ${bandNames[f]}, criticidad ${r.impact}" onclick="selectMapRisk('${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapRisk('${r.id}')}" style="cursor:pointer"><circle cx="${q.x}" cy="${q.y}" r="12" fill="${color}" stroke="#fff" stroke-width="2.5"/><text x="${q.x}" y="${q.y+3.8}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" pointer-events="none">${r.id.replace(/[^0-9]/g,'')||'•'}</text><title>${r.title} · ${fmt(r.count)} soportes únicos · frecuencia ${bandNames[f]} · criticidad ${r.impact}. Seleccioná para ver detalle.</title></g>`;
+ });svg+='</svg>';
+ const freqText='Cada eje está centrado en el nivel medio (0). Los valores bajos se ubican del lado negativo y los altos del lado positivo. Así, el cuadrante superior derecho reúne los temas con alta frecuencia y alta criticidad.';
+ const rows=ordered.map(r=>{const f=r.frequency_value,c=r.impact_value>=5?'#c62828':r.impact_value>=4?'#ef6c00':r.impact_value>=3?'#d5a313':'#2e8b57';return `<button onclick="selectMapRisk('${r.id}')"><span class="idx-name"><span class="risk-number" style="background:${c};width:24px;min-width:24px;height:24px;font-size:10px;margin-right:8px">${r.id.replace(/[^0-9]/g,'')||'•'}</span><span><b>${r.title}</b><small style="display:block;color:#64748b">Frecuencia ${bandNames[f]} · Criticidad ${r.impact}</small></span></span><span class="idx-meta"><b>${fmt(r.count)}</b> soportes</span></button>`;}).join('');
+ el.innerHTML=`<div class="map-summary"><div class="map-summary-card"><b>${fmt(risks.length)}</b><span>motivos repetidos representados</span></div><div class="map-summary-card"><b>${fmt(risks.reduce((n,r)=>n+r.count,0))}</b><span>soportes asociados a estos temas*</span></div><div class="map-summary-card"><b>${fmt(ordered[0].count)}</b><span>soportes en el tema más frecuente</span></div></div><div class="map-shell">${svg}<div class="map-caption"><span><b>Lectura:</b> arriba = mayor frecuencia; derecha = mayor criticidad.</span><span><b>Semáforo:</b> verde baja · amarillo media · naranja alta · rojo crítica.</span></div></div><div class="map-method"><b>Cómo interpretar los cuatro cuadrantes</b><p>${freqText}</p><p><b>Importante:</b> la frecuencia no determina la criticidad. Un tema puede ser muy frecuente y de baja criticidad, o poco frecuente y crítico si bloquea la operatoria. Los conteos corresponden a soportes únicos por número y se agrupan por motivo/tarea repetido, no por clasificación.</p><small>*Cada soporte se asigna a un único grupo por su motivo/tarea normalizado; no se suman clasificaciones.</small></div><div class="map-risk-index"><h3 style="grid-column:1/-1;margin:8px 0 2px">Detalle de motivos de soporte repetidos · ordenados por cantidad de casos</h3>${rows}</div>`;
+}
+function selectMapRisk(id){const r=activeRisks().find(x=>x.id===id);if(!r)return;const cases=periodSupports().filter(s=>String(s.categoria||'')===r.category);MZR.getElementById('mapdetail').innerHTML=`<div class="riskhead"><div><h3>${r.id} · ${r.title}</h3><div class="meta">${r.area} · Categoría: ${r.title}</div></div><span class="tag ${r.impact_value>=5?'critical':r.impact_value===4?'high':r.impact_value===3?'medium':'low'}">Criticidad: ${r.impact}</span></div><p>${r.description}</p><p><b>Frecuencia:</b> ${fmt(r.count)} soportes únicos en el período seleccionado.<br><b>Criticidad:</b> ${r.impact} (${r.impact_value}/5). ${r.impact_basis}</p><p><b>Acción sugerida:</b> ${r.action}</p><h4>Soportes que forman este grupo (${cases.length})</h4><div class="support-links">${cases.map(s=>`<div class="support-link-row"><span><b>#${s.numero}</b> · ${s.cliente} · ${s.fecha||s.fecha_original} · ${s.tarea}</span><button class="btn" onclick="showDetail('${s.numero}')">Ver detalle</button></div>`).join('')||'<p>No hay soportes para mostrar.</p>'}</div><div class="small">${cases.length>500?'Se muestran los primeros 500 casos. ':''}Estado: ${r.status}. Evaluación preliminar.</div>`;}
+function toggleRegisterCases(id){const box=MZR.getElementById('register-cases-'+id);if(!box)return;if(!box.hidden){box.hidden=true;return;}const r=activeRisks().find(x=>x.id===id);if(!r)return;const cases=periodSupports().filter(s=>String(s.categoria||'')===r.category);box.innerHTML=`<div class="small" style="margin:10px 0"><b>${cases.length} soportes únicos</b> que repiten el motivo “${r.title}”. Seleccioná “Ver detalle” para abrir cada caso.</div>`+cases.map(s=>`<div class="support-link-row"><span><b>#${s.numero}</b> · ${s.cliente} · ${s.fecha||s.fecha_original} · ${s.tarea}</span><button class="btn" onclick="showDetail('${s.numero}')">Ver detalle</button></div>`).join('');box.hidden=false;}
+function showRiskCases(id){selectMapRisk(id);MZR.getElementById('mapdetail').scrollIntoView({behavior:'smooth',block:'start'});}
+function render(){
+ const a=periodSupports(),risks=activeRisks();
+ metrics();
+ const countBy=key=>{const m=new Map();a.forEach(s=>{let v=s[key]||'Sin informar';m.set(v,(m.get(v)||0)+1)});return [...m].map(([name,count])=>({name,count})).sort((x,y)=>y.count-x.count)};
+ const cats=countBy('categoria'),clients=countBy('cliente');
+ bars('cats',cats.slice(0,15),cats[0]?.count||1);
+ bars('clients',clients.slice(0,10),clients[0]?.count||1);
+ // No existe un panel mensual en esta versión: no intentar dibujarlo (evita interrumpir el resto del render).
+ MZR.getElementById('risklist').innerHTML=risks.map(r=>`<div class="risk"><div class="riskhead"><div><h3>${r.id} · ${r.title}</h3><div class="meta">${r.area} · Categoría: ${r.title}</div></div><span class="tag ${r.impact_value>=5?'critical':r.impact_value===4?'high':r.impact_value===3?'medium':'low'}">Criticidad: ${r.impact}</span></div><p>${r.description}</p><div class="meta"><b>${fmt(r.count)} soportes únicos</b> de esta categoría · ${r.impact_basis}</div><div class="risk-editors"><label class="criticality-editor"><b>Criticidad / impacto operativo:</b> <select class="risk-criticality" data-category="${r.key.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${Object.entries(IMPACT_LABELS).map(([v,l])=>`<option value="${v}" ${Number(v)===r.impact_value?'selected':''}>${v} · ${l}</option>`).join('')}</select><span class="small">Se evalúa por el efecto real sobre la operatoria, no por la cantidad de casos.</span></label><label class="criticality-editor"><b>Frecuencia:</b> <select class="risk-frequency" data-category="${r.key.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${['Muy baja','Baja','Media','Alta','Muy alta'].map((l,i)=>`<option value="${i+1}" ${i+1===r.frequency_value?'selected':''}>${i+1} · ${l}</option>`).join('')}</select><span class="small">${r.frequency_basis} Total observado en la categoría: ${fmt(r.count)} soportes únicos.</span></label></div><button class="btn" onclick="toggleRegisterCases('${r.id}')">Ver soportes (${fmt(r.count)})</button><div class="register-cases" id="register-cases-${r.id}" hidden></div><p><b>Acción sugerida:</b> ${r.action}</p></div>`).join('')||'<p>No se encontraron soportes para las categorías del ranking en el período seleccionado.</p>';
+ MZR.getElementById('heat').innerHTML='<div class="small" style="grid-column:1/-1">La frecuencia se calcula con soportes únicos de cada categoría del ranking del Resumen. La criticidad representa impacto operativo y puede ajustarse en el Registro de riesgos.</div>'+risks.map(r=>`<div class="risk" style="grid-column:1/-1;margin:3px 0;padding:8px"><b>${r.id}</b> · ${r.impact} · ${fmt(r.count)} soportes<br><span class="small">Criticidad ${r.impact_value}/5 · ${r.title}</span></div>`).join('');
+ const per=currentPeriod();MZR.getElementById('periodhint').textContent=per==='all'?'Vista de todo el archivo':`Vista de ${MONTHS_ES[Number(per.slice(5,7))-1]} ${per.slice(0,4)}`;
+ renderSupports();renderRiskMap();
+}
+let periodBound=false;
+function initPeriodFilter(){const sel=MZR.getElementById('periodfilter');const prev=sel.value;sel.innerHTML='<option value="all">Todo el período disponible</option>';const months=[...new Set(D.supports.map(s=>supportMonth(s)).filter(Boolean))].sort();months.forEach(m=>sel.add(new Option(`${MONTHS_ES[Number(m.slice(5,7))-1]} ${m.slice(0,4)}`,m)));if([...sel.options].some(o=>o.value===prev))sel.value=prev;if(!periodBound){sel.addEventListener('change',render);periodBound=true}}
+
+function getFrequencyOverrides(){return {...RISK_MEMORY_FREQUENCY}}
+function setFrequencyOverride(category,value){const o=getFrequencyOverrides();o[category]=Number(value);RISK_MEMORY_FREQUENCY=o;HOOKS.save('frequency',o)}
+function getRiskOverrides(){return {...RISK_MEMORY_OVERRIDES}}
+function setRiskOverride(category,value){const o=getRiskOverrides();o[category]=Number(value);RISK_MEMORY_OVERRIDES=o;HOOKS.save('criticality',o)}
+RISK_MEMORY_OVERRIDES={...HOOKS.crit};RISK_MEMORY_FREQUENCY={...HOOKS.freq};
+function detectYear(){const c={};D.supports.forEach(s=>(s.detalle||[]).forEach(d=>{const p=parseStageDate(d.date);if(p){const y=p.slice(0,4);c[y]=(c[y]||0)+1}}));const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:'2026'}
+function recompute(){
+  const sp=D.supports,catMap=new Map(),cliMap=new Map(),months=new Map();let rows=0,hours=0,three=0;
+  sp.forEach(s=>{rows+=Number(s.filas_origen)||0;hours+=Number(s.horas)||0;if(Number(s.filas_origen)===3)three++;const c=s.categoria||'Sin informar';catMap.set(c,(catMap.get(c)||0)+1);String(s.cliente_id||'').split(' / ').filter(Boolean).forEach(id=>{const e=cliMap.get(id)||{id,name:s.cliente,count:0};e.count++;cliMap.set(id,e)});const m=supportMonth(s);if(m)months.set(m,(months.get(m)||0)+1)});
+  const byCount=a=>a.sort((x,y)=>y.count-x.count);
+  D.categories=byCount([...catMap].map(([name,count])=>({name,count})));
+  D.clients=byCount([...cliMap.values()]).slice(0,50);
+  D.anomalies=sp.filter(s=>Number(s.filas_origen)!==3).map(s=>({numero:s.numero,rows:s.filas_origen,cliente:s.cliente,fecha:String(s.fecha_original||s.fecha||'').split(' / ')[0],category:s.categoria}));
+  const dates=sp.flatMap(s=>(s.detalle||[]).map(d=>parseStageDate(d.date))).filter(x=>x&&x.startsWith(MZ_YEAR+'-')).sort();
+  const f=iso=>iso?iso.split('-').reverse().join('/'):'';
+  D.summary={...D.summary,rows,unique:sp.length,three_rows:three,non_three:sp.length-three,date_start:f(dates[0]),date_end:f(dates[dates.length-1]),hours_total:Math.round(hours*100)/100,clients:new Set(sp.flatMap(s=>String(s.cliente_id||'').split(' / ').filter(Boolean))).size,categories:catMap.size,month_counts:[...months].sort().map(([month,count])=>({month,count})),top_category:D.categories.slice(0,10)};
+}
+window.showDetail=showDetail;window.selectMapRisk=selectMapRisk;window.toggleRegisterCases=toggleRegisterCases;window.showRiskCases=showRiskCases;
+window.mzCloseModal=()=>{MZR.getElementById('modal').style.display='none'};
+return{setData(nd){D=nd;supportPage=0;MZ_YEAR=detectYear();recompute();initPeriodFilter();render()},setOverrides(c,f){RISK_MEMORY_OVERRIDES={...c};RISK_MEMORY_FREQUENCY={...f};render()},getData(){return D}};
+}
+
+  /* ---- lectura de CSV ---- */
+  function jSplit(line, d) { const out = []; let cur = "", q = false; for (let i = 0; i < line.length; i++) { const ch = line[i]; if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; } else if (ch === '"') q = true; else if (ch === d) { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out.map(x => x.trim()); }
+  function jParseText(text) { const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim()); if (!lines.length) return []; const d = ["\t", ";", ","].map(x => [x, lines[0].split(x).length]).sort((a, b) => b[1] - a[1])[0][0]; return lines.map(l => jSplit(l, d)); }
+  function mzSaveFile(name, data) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+
+  let core = null, D = { supports: [], risks: [], summary: {}, categories: [], clients: [], anomalies: [] }, CRIT = {}, FREQ = {}, loaded = false, busy = false, mzHasPrev = false;
+  const supStore = G.Store("risk_supports", {
+    pk: "numero", order: "numero", chunk: 100,
+    onPush: (a, b) => status(`Guardando en Supabase… ${fmtN(a)} de ${fmtN(b)}`),
+    onProgress: n => status(`Cargando soportes… ${fmtN(n)}`),
+    toRow: s => ({ numero: String(s.numero), cliente_id: s.cliente_id || "", cliente: s.cliente || "", categoria: s.categoria || "", tarea: s.tarea || "", responsable: s.responsable || "", fecha: s.fecha || "", fecha_original: s.fecha_original || "", canal: s.canal || "", implementa: String(s.implementa || "False"), horas: Number(s.horas) || 0, filas_origen: Number(s.filas_origen) || 0, etapas: s.etapas || "", detalle: s.detalle || [] }),
+    fromRow: r => ({ numero: r.numero, cliente_id: r.cliente_id || "", cliente: r.cliente || "", categoria: r.categoria || "", tarea: r.tarea || "", responsable: r.responsable || "", fecha: r.fecha || "", fecha_original: r.fecha_original || "", canal: r.canal || "", implementa: r.implementa || "False", horas: Number(r.horas) || 0, filas_origen: Number(r.filas_origen) || 0, etapas: r.etapas || "", detalle: r.detalle || [] })
+  });
+  function status(t) { $("mzStatus").textContent = t; }
+  function statusDone() { $("mzStatus").textContent = D.supports.length ? `Datos compartidos del equipo · ${fmtN(D.supports.length)} soportes únicos` : "Todavía no hay datos de la matriz."; $("mzUndo").hidden = !mzHasPrev; $("mzEmpty").hidden = !!D.supports.length; $("mzHost").hidden = !D.supports.length; }
+  function ensureCore() {
+    if (core) return;
+    const host = $("mzHost"), R = host.attachShadow({ mode: "open" });
+    R.innerHTML = $("mzTpl").innerHTML;
+    core = mzMake(R, D, { crit: CRIT, freq: FREQ, save: (key, obj) => G.setMeta(key, obj).catch(e => toast("No se pudo guardar el ajuste: " + e.message)) });
+  }
+  function show() { statusDone(); if (!D.supports.length) return; ensureCore(); core.setData(D); }
+
+  async function loadAll() {
+    status("Cargando datos…");
+    const [sup, risks, crit, freq] = await Promise.all([supStore.load(), G.getMeta("risks"), G.getMeta("criticality"), G.getMeta("frequency")]);
+    CRIT = crit || {}; FREQ = freq || {};
+    D = { supports: sup, risks: risks || [], summary: {}, categories: [], clients: [], anomalies: [] };
+    try { mzHasPrev = !!(await mzGet("prev")); } catch (e) { mzHasPrev = false; }
+    if (core) core.setOverrides(CRIT, FREQ);
+    show();
+  }
+  async function reloadMeta() { try { CRIT = (await G.getMeta("criticality")) || {}; FREQ = (await G.getMeta("frequency")) || {}; if (core) core.setOverrides(CRIT, FREQ); } catch (e) {} }
+
+  /* ---- copia local para poder deshacer una importación ---- */
+  function mzDbOpen() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error("sin IndexedDB")); const r = indexedDB.open("gauss-matriz", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+  async function mzGet(k) { const db = await mzDbOpen(); return new Promise((ok, no) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+  async function mzPut(k, v) { const db = await mzDbOpen(); return new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+  async function mzDel(k) { const db = await mzDbOpen(); return new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+
+  /* ---- lectura del Excel y consolidación por número de soporte ---- */
+  const mzEl=$,mzFmtN=fmtN;let mzJson=false;
+const MZF=[["numero","N.º de soporte",1],["categoria","Clasificación / categoría",1],["fecha","Fecha",0],["cliente","Cliente (nombre)",0],["cliente_id","ID de cliente",0],["tarea","Tarea / título",0],["responsable","Responsable",0],["canal","Canal",0],["implementa","Implementa",0],["horas","Horas",0],["etapa","Etapa (AYS / PDS / SOL…)",0],["detalle","Detalle / texto",0]];
+const MZSYN={numero:["numero","numerosoporte","nrosoporte","nrodesoporte","nsoporte","soporte","idsoporte","ticket","nro","num","id"],categoria:["categoria","clasificacion","clasificaciondesoporte","clasificacionsoporte","tiposoporte","tipo","motivo","cat"],fecha:["fecha","fechadesoporte","fechasoporte","fechaalta","fechaetapa","fechacarga","fechainicio","fec"],cliente:["cliente","nombrecliente","razonsocial","empresa","nomcliente","descripcioncliente"],cliente_id:["clienteid","idcliente","codcliente","codigocliente","codcli","codigo"],tarea:["tarea","titulo","titulodesoporte","asunto","pedido","descripcion"],responsable:["responsable","tecnico","asignadoa","asignado","atendio","operador","usuario"],canal:["canal","medio","via","origen"],implementa:["implementa","implementacion","esimplementacion"],horas:["horas","hs","hrs","tiempo","cantidadhoras","horastotales"],etapa:["etapa","stage","fase","tipoetapa","codetapa"],detalle:["detalle","texto","observaciones","observacion","comentario","novedad","detalledeetapa","descripciondetalle"]};
+const MZMON={ene:"01",jan:"01",feb:"02",mar:"03",abr:"04",apr:"04",may:"05",jun:"06",jul:"07",ago:"08",aug:"08",sep:"09",set:"09",oct:"10",nov:"11",dic:"12",dec:"12"};
+const mzNorm=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function mzY(y){y=+y;return y<100?(y>=70?1900+y:2000+y):y}
+function mzIso(v){
+  if(v==null||v==="")return"";
+  if(typeof v==="number")return(v>20000&&v<80000)?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):"";
+  if(v instanceof Date)return v.toISOString().slice(0,10);
+  const s=String(v).trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[1]+"-"+m[2]+"-"+m[3];
+  if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))return mzY(m[3])+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+  if(m=s.match(/^(\d{1,2})[\s\-\/]([A-Za-zñÑ]{3,})\.?[\s\-\/](\d{2,4})/)){const mm=MZMON[m[2].slice(0,3).toLowerCase()];return mm?mzY(m[3])+"-"+mm+"-"+String(m[1]).padStart(2,"0"):""}
+  return"";
+}
+const mzDmy=iso=>iso?iso.split("-").reverse().join("/"):"";
+function mzNum(v){if(v==null)return"";if(typeof v==="number")return Number.isInteger(v)?String(v):String(v);return String(v).trim().replace(/\.0+$/,"")}
+function mzAutoMap(headers){
+  const hn=headers.map(mzNorm),map={},used=new Set();
+  MZF.forEach(([f])=>{const i=hn.findIndex((h,k)=>!used.has(k)&&h&&MZSYN[f].includes(h));if(i>=0){map[f]=i;used.add(i)}});
+  MZF.forEach(([f])=>{if(map[f]!=null)return;const i=hn.findIndex((h,k)=>!used.has(k)&&h&&MZSYN[f].some(s=>s.length>=5&&h.includes(s)));if(i>=0){map[f]=i;used.add(i)}});
+  return map;
+}
+function mzFindHeader(rows){let best=0,score=-1;rows.slice(0,15).forEach((r,i)=>{const sc=Object.keys(mzAutoMap(r||[])).length;if(sc>score){score=sc;best=i}});return best}
+function mzConsolidate(rows,hi,map){
+  const col=f=>(map[f]==null||map[f]==="")?-1:Number(map[f]),get=(r,f)=>{const c=col(f);return c>=0?r[c]:""};
+  const groups=new Map();let sinNumero=0;
+  rows.slice(hi+1).forEach(r=>{
+    if(!r||r.every(x=>x===""||x==null))return;
+    const n=mzNum(get(r,"numero"));if(!n){sinNumero++;return}
+    (groups.get(n)||groups.set(n,[]).get(n)).push(r);
+  });
+  const uniq=a=>[...new Set(a.filter(Boolean))],first=a=>a.find(Boolean)||"";
+  const supports=[...groups].map(([numero,rs])=>{
+    const isos=rs.map(r=>mzIso(get(r,"fecha"))),raws=rs.map(r=>{const v=get(r,"fecha");return typeof v==="string"?v.trim():mzDmy(mzIso(v))});
+    const hrs=rs.reduce((n,r)=>{const v=parseFloat(String(get(r,"horas")).replace(",","."));return n+(isNaN(v)?0:v)},0);
+    return{numero,cliente_id:uniq(rs.map(r=>String(get(r,"cliente_id")).trim())).join(" / "),cliente:uniq(rs.map(r=>String(get(r,"cliente")).trim())).join(" / "),categoria:first(rs.map(r=>String(get(r,"categoria")).trim())),tarea:first(rs.map(r=>String(get(r,"tarea")).trim())),responsable:first(rs.map(r=>String(get(r,"responsable")).trim())),fecha:isos.filter(Boolean).sort()[0]||"",fecha_original:uniq(raws).join(" / "),canal:first(rs.map(r=>String(get(r,"canal")).trim().toUpperCase())),implementa:rs.some(r=>/^(true|verdadero|si|sí|s|1|x|yes)$/i.test(String(get(r,"implementa")).trim()))?"True":"False",horas:Math.round(hrs*100)/100,filas_origen:rs.length,etapas:uniq(rs.map(r=>String(get(r,"etapa")).trim().toUpperCase())).join(" / "),detalle:rs.map((r,i)=>({stage:String(get(r,"etapa")).trim().toUpperCase(),date:isos[i]||raws[i],responsable:String(get(r,"responsable")).trim(),text:String(get(r,"detalle")).trim()}))};
+  });
+  return{supports,sinNumero};
+}
+function mzLoadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("no se pudo cargar el lector de Excel"));document.head.appendChild(s)})}
+
+/* ----- ventana de importación ----- */
+const dMz=mzEl("dMzImport");let mzBook=null,mzRows=[],mzHi=0,mzMapCur={},mzFileName="",mzCons=null;
+const mzMode=()=>document.querySelector('input[name="mzMode"]:checked').value;
+function mzSheetRows(name){return mzBook.sheets[name]}
+function mzRenderMap(){
+  const headers=mzRows[mzHi]||[],box=mzEl("mzMapGrid");
+  box.innerHTML=MZF.map(([f,l,req])=>`<label class="f">${esc(l)}${req?" *":""}<select data-mzf="${f}"><option value="">(no usar)</option>${headers.map((h,i)=>`<option value="${i}" ${String(mzMapCur[f])===String(i)?"selected":""}>${esc(String(h||("Columna "+(i+1))))}</option>`).join("")}</select></label>`).join("");
+  mzEl("mzMapBox").hidden=false;
+}
+function mzPlanJson(){
+  const box=mzEl("mzPreview"),ap=mzEl("mzApply"),c=mzCons;ap.disabled=true;
+  if(!c||!c.supports.length){box.textContent="El archivo no trae soportes.";return}
+  const have=new Set(D.supports.map(s=>String(s.numero))),nuevos=c.supports.filter(s=>!have.has(String(s.numero))).length;
+  box.textContent=`Se leyeron ${mzFmtN(c.supports.length)} soportes únicos.`+(mzMode()==="replace"?` Se reemplazarán los ${mzFmtN(D.supports.length)} soportes actuales por estos.`:` Soportes nuevos: ${mzFmtN(nuevos)}. Soportes existentes que se actualizan: ${mzFmtN(c.supports.length-nuevos)}.`)+(c.risks?` Incluye ${c.risks.length} riesgos de referencia.`:"");
+  ap.disabled=false;
+}
+function mzPlan(msg){
+  if(mzJson&&!msg){mzPlanJson();return}
+  const box=mzEl("mzPreview"),ap=mzEl("mzApply");ap.disabled=true;mzCons=null;
+  if(msg){box.textContent=msg;return}
+  if(!mzRows.length){box.textContent="Elegí un archivo para comenzar.";return}
+  if(mzMapCur.numero==null||mzMapCur.numero===""||mzMapCur.categoria==null||mzMapCur.categoria===""){box.textContent="Indicá al menos las columnas “N.º de soporte” y “Clasificación / categoría”.";return}
+  const c=mzConsolidate(mzRows,mzHi,mzMapCur);mzCons=c;
+  if(!c.supports.length){box.textContent="No se encontraron soportes con número en el archivo.";return}
+  const cur=D.supports,have=new Set(cur.map(s=>String(s.numero)));
+  const nuevos=c.supports.filter(s=>!have.has(s.numero)).length,act=c.supports.length-nuevos;
+  const dates=c.supports.map(s=>s.fecha).filter(Boolean).sort(),cats=new Set(c.supports.map(s=>s.categoria).filter(Boolean)).size,rowsN=c.supports.reduce((n,s)=>n+s.filas_origen,0);
+  box.textContent=`Se leyeron ${mzFmtN(rowsN)} filas y se consolidaron ${mzFmtN(c.supports.length)} soportes únicos${dates.length?` (fechas del ${mzDmy(dates[0])} al ${mzDmy(dates[dates.length-1])})`:""}, en ${cats} clasificaciones.`+(mzMode()==="replace"?` Se reemplazarán los ${mzFmtN(cur.length)} soportes actuales por estos.`:` Soportes nuevos: ${mzFmtN(nuevos)}. Soportes existentes que se actualizan: ${mzFmtN(act)}.`)+(c.sinNumero?` Filas sin número (se omiten): ${c.sinNumero}.`:"");
+  ap.disabled=false;
+}
+mzEl("mzImportBtn").onclick=()=>{mzJson=false;mzBook=null;mzRows=[];mzMapCur={};mzFileName="";mzEl("mzFile").value="";mzEl("mzSheetWrap").hidden=true;mzEl("mzMapBox").hidden=true;mzPlan();dMz.showModal()};
+mzEl("mzFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;mzFileName=f.name;mzPlan("Leyendo el archivo…");
+  try{
+    mzJson=false;
+    if(/\.json$/i.test(f.name)){const j=JSON.parse(await f.text());const sp=Array.isArray(j)?j:j.supports;if(!Array.isArray(sp))throw new Error("el JSON no tiene la lista “supports”");mzRows=[];mzEl("mzMapBox").hidden=true;mzEl("mzSheetWrap").hidden=true;mzJson=true;mzCons={supports:sp.map(s=>({...s,numero:String(s.numero),detalle:s.detalle||[]})),risks:Array.isArray(j.risks)?j.risks:null,sinNumero:0};mzPlanJson();return}
+    if(/\.csv$|\.txt$/i.test(f.name)){mzBook={sheets:{[f.name]:jParseText(await f.text())},names:[f.name]}}
+    else{await mzLoadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});mzBook={names:wb.SheetNames,sheets:Object.fromEntries(wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""})]))}}
+    const sel=mzEl("mzSheet");sel.innerHTML=mzBook.names.map(n=>`<option value="${esc(n)}">${esc(n)} (${mzFmtN((mzBook.sheets[n]||[]).length)} filas)</option>`).join("");
+    const best=mzBook.names.find(n=>(mzBook.sheets[n]||[]).length>1)||mzBook.names[0];sel.value=best;mzEl("mzSheetWrap").hidden=mzBook.names.length<2;
+    mzPickSheet();
+  }catch(err){mzRows=[];mzEl("mzMapBox").hidden=true;mzPlan("No se pudo leer el archivo: "+err.message)}
+});
+function mzPickSheet(){mzRows=mzBook.sheets[mzEl("mzSheet").value]||[];mzHi=mzFindHeader(mzRows);mzMapCur=mzAutoMap(mzRows[mzHi]||[]);mzRenderMap();mzPlan()}
+mzEl("mzSheet").addEventListener("change",mzPickSheet);
+mzEl("mzMapGrid").addEventListener("change",e=>{const f=e.target.dataset.mzf;if(!f)return;mzMapCur[f]=e.target.value;mzPlan()});
+document.querySelectorAll('input[name="mzMode"]').forEach(r=>r.addEventListener("change",()=>mzPlan()));
+
+
+  async function commit(supports, risks) {
+    busy = true;
+    try {
+      const nd = { ...D, supports, risks: risks && risks.length ? risks : D.risks };
+      D = nd; ensureCore(); core.setData(D); statusDone();
+      if (risks && risks.length) await G.setMeta("risks", risks);
+      await supStore.push(D.supports);
+      statusDone(); return true;
+    } catch (e) { toast("Se aplicó en pantalla pero no se pudo guardar en Supabase: " + e.message); statusDone(); return false; }
+    finally { busy = false; }
+  }
+
+  $("mzApply").onclick = async () => {
+    if (!mzCons || busy) return; const cur = D.supports;
+    try { await mzPut("prev", { supports: cur }); mzHasPrev = true; } catch (e) { mzHasPrev = false; }
+    let supports;
+    if (mzMode() === "replace") supports = mzCons.supports;
+    else { const by = new Map(cur.map(s => [String(s.numero), s])); mzCons.supports.forEach(s => by.set(String(s.numero), s)); supports = [...by.values()]; }
+    $("dMzImport").close(); toast("Aplicando la importación…");
+    if (await commit(supports, mzCons.risks)) toast("Importación aplicada y guardada para todo el equipo");
+  };
+  $("mzUndo").onclick = async () => {
+    if (busy) return;
+    try { const p = await mzGet("prev"); if (!p) return; if (await commit(p.supports)) { await mzDel("prev"); mzHasPrev = false; statusDone(); toast("Se restauró el estado anterior a la importación"); } } catch (e) { toast("No se pudo deshacer"); }
+  };
+  $("mzRefresh").onclick = () => { if (!busy) loadAll().catch(e => toast("No se pudo actualizar: " + e.message)); };
+  document.querySelectorAll("[data-dclose]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+  G.boot({
+    active: "matriz",
+    async onReady() {
+      if (!loaded) { loaded = true; G.live("mzmeta", ["risk_meta"], () => reloadMeta()); }
+      await loadAll();
+    }
+  });
+})();
+
+</script>
+</body></html>
