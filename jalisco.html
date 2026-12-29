@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seguimiento Jalisco · Gauss Sistemas</title>
+<link rel="stylesheet" href="gauss.css">
+<style>#v-jalisco{--bg:#0b1017;--panel:#121b27;--panel2:#172333;--line:#263649;--text:#edf3fa;--muted:#9aacc0;--accent:#55c2b5;--yellow:#f2c14e;--blue:#6ea8fe;--red:#ed8b8b}
+#v-jalisco *{box-sizing:border-box}
+#v-jalisco{margin:0;background:radial-gradient(circle at 15% 0%,#17283a 0,#0b1017 42%);color:var(--text);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+#v-jalisco .jx-main{max-width:1280px;margin:auto;padding:30px 24px 50px}
+#v-jalisco .jx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}
+#v-jalisco .jx-eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700}
+#v-jalisco h1{font-size:30px;margin:5px 0 4px}
+#v-jalisco .jx-sub{color:var(--muted);margin:0}
+#v-jalisco .jx-tag{border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:#c6d5e4;white-space:nowrap}
+#v-jalisco .jx-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:20px 0;align-items:stretch}
+#v-jalisco .jx-card{min-width:0;min-height:104px;display:flex;flex-direction:column;justify-content:center}
+#v-jalisco .jx-card .jx-num{line-height:1.15}
+#v-jalisco .jx-metric-sub{font-size:12px;color:var(--muted);margin-top:5px}
+#v-jalisco .jx-card,#v-jalisco .jx-panel{background:linear-gradient(145deg,#152131,#101823);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 28px #0002}
+#v-jalisco .jx-card{padding:17px}
+#v-jalisco .jx-card small{color:var(--muted)}
+#v-jalisco .jx-num{font-size:29px;font-weight:750;margin-top:4px}
+#v-jalisco .jx-card.jx-pending .jx-num{color:var(--yellow)}
+#v-jalisco .jx-card.jx-active .jx-num{color:var(--accent)}
+#v-jalisco .jx-layout{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(420px,1.4fr);gap:14px}
+#v-jalisco .jx-panel{padding:20px}
+#v-jalisco .jx-panel h2{font-size:17px;margin:0 0 4px}
+#v-jalisco .jx-hint{color:var(--muted);font-size:12px;margin:0 0 14px}
+#v-jalisco .jx-chartwrap{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;min-height:310px}
+#v-jalisco svg{width:260px;height:260px;overflow:visible}
+#v-jalisco .jx-slice{cursor:pointer;stroke:#111923;stroke-width:2;transition:opacity .15s,filter .15s}
+#v-jalisco .jx-slice:hover,#v-jalisco .jx-slice.jx-selected{filter:brightness(1.25);stroke:#fff;stroke-width:3}
+#v-jalisco .jx-center{font-size:28px;font-weight:750;fill:var(--text)}
+#v-jalisco .jx-centerlabel{font-size:11px;fill:var(--muted)}
+#v-jalisco .jx-legend{display:grid;gap:9px;min-width:180px;max-width:260px}
+#v-jalisco .jx-leg{display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;color:var(--text);padding:4px 0;cursor:pointer;font:inherit}
+#v-jalisco .jx-dot{width:10px;height:10px;border-radius:3px;flex:none}
+#v-jalisco .jx-leg span:last-child{color:var(--muted);margin-left:auto;padding-left:10px}
+#v-jalisco .jx-detail{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+#v-jalisco .jx-detailhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#v-jalisco .jx-detailhead strong{font-size:15px}
+#v-jalisco .jx-detailhead span{color:var(--muted);font-size:12px}
+#v-jalisco .jx-clientlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px;max-height:260px;overflow:auto}
+#v-jalisco .jx-client{background:#0d1621;border:1px solid #223246;border-radius:8px;padding:8px 10px;font-size:12px}
+#v-jalisco .jx-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+#v-jalisco .jx-toolbar input,#v-jalisco .jx-toolbar select{background:#0d1621;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+#v-jalisco .jx-toolbar input{flex:1;min-width:210px}
+#v-jalisco .jx-tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+#v-jalisco table{border-collapse:collapse;width:100%;min-width:650px}
+#v-jalisco th,#v-jalisco td{text-align:left;padding:11px 13px;border-bottom:1px solid #223044}
+#v-jalisco th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:#101a26;position:sticky;top:0}
+#v-jalisco td{font-size:13px}
+#v-jalisco tr:last-child td{border:0}
+#v-jalisco .jx-status{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#283343;color:#d5e1ed}
+#v-jalisco .jx-status.jx-p{background:#493c1b;color:#ffdf8b}
+#v-jalisco .jx-status.jx-a{background:#173d3b;color:#91e4d8}
+#v-jalisco .jx-editname{background:#203247;color:#dceafa;border:1px solid #38516c;border-radius:7px;padding:5px 8px;cursor:pointer;font:inherit;font-size:11px}
+#v-jalisco .jx-editname:hover{background:#2b4662}
+#v-jalisco .jx-pct{color:var(--text)!important;font-variant-numeric:tabular-nums}
+#v-jalisco .jx-clientline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v-jalisco .jx-clientline .jx-client{flex:1;min-width:0}
+#v-jalisco .jx-note{color:var(--muted);font-size:12px;margin-top:13px}
+#v-jalisco .jx-flag{color:#ffda86}
+#v-jalisco .jx-empty{padding:20px;color:var(--muted)}
+@media(max-width:1050px){#v-jalisco .jx-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){#v-jalisco .jx-layout{grid-template-columns:1fr}
+#v-jalisco .jx-cards{grid-template-columns:repeat(2,1fr)}
+#v-jalisco .jx-top{display:block}
+#v-jalisco .jx-tag{display:inline-block;margin-top:12px}}
+@media(max-width:500px){#v-jalisco .jx-main{padding:20px 13px}
+#v-jalisco .jx-cards{gap:8px}
+#v-jalisco .jx-card{padding:13px}
+#v-jalisco .jx-num{font-size:24px}
+#v-jalisco .jx-clientlist{grid-template-columns:1fr}}
+#v-jalisco{border-radius:18px;overflow:hidden;margin-top:0}
+#v-jalisco h1{letter-spacing:0}
+#v-jalisco .jx-actions{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 4px}
+#v-jalisco .jx-btn{background:#203247;color:#dceafa;border:1px solid #38516c;border-radius:9px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer}
+#v-jalisco .jx-btn:hover{background:#2b4662}
+#v-jalisco .jx-btn.jx-main-act{background:#2f8c82;border-color:#55c2b5;color:#fff}
+#v-jalisco .jx-iconbtn{background:#203247;color:#dceafa;border:1px solid #38516c;border-radius:7px;padding:4px 8px;cursor:pointer;font:inherit;font-size:12px}
+#v-jalisco .jx-iconbtn:hover{background:#2b4662}
+#v-jalisco .jx-iconbtn.jx-sure{background:#9d332c;border-color:#c0554d;color:#fff;font-weight:700}
+#v-jalisco .jx-legrow{display:flex;align-items:center;gap:6px}
+#v-jalisco .jx-legrow .jx-leg{flex:1;min-width:0}
+#v-jalisco .jx-rowact{white-space:nowrap;text-align:right}
+#v-jalisco button.jx-client{color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;width:100%}
+#v-jalisco button.jx-client:hover{border-color:#55c2b5}
+#v-jalisco .jx-toolbar{display:flex}
+dialog .jx-radio{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+#v-jalisco .jx-pendchk{display:inline-flex;align-items:center;margin-right:7px;cursor:pointer;vertical-align:middle}
+#v-jalisco .jx-pendchk input{accent-color:#f2c14e;width:15px;height:15px;cursor:pointer;margin:0}
+#v-jalisco tr.jx-ispend td:first-child{box-shadow:inset 3px 0 0 #f2c14e}
+#v-jalisco .jx-obs{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;cursor:pointer}
+#v-jalisco .jx-toggle{display:inline-flex;align-items:center;gap:8px;background:#0d1621;border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:0 0 12px;cursor:pointer;color:var(--text);font-size:13px}
+#v-jalisco .jx-toggle input{accent-color:#f2c14e;margin:0}
+body.jx-on .main{background:radial-gradient(circle at 15% 0%,#17283a 0,#0b1017 42%)}
+body.jx-on .wrap{max-width:none}
+body.jx-on #v-jalisco{background:transparent;border-radius:0;overflow:visible}
+#v-jalisco .jx-savestate{font-size:12px;color:#9aacc0;align-self:center}
+</style></head><body class="jx-on">
+<div class="gate" id="gate" hidden></div>
+<div class="app" id="app" hidden><aside class="sidebar" id="side"></aside><main class="main"><div class="wrap">
+<section id="v-jalisco"><div class="jx-main">
+<div class="jx-top"><div><div class="jx-eyebrow" id="jxEyebrow"></div><h1 id="jxTitle"></h1><p class="jx-sub" id="jxSub"></p></div><div class="jx-tag" id="jxTag"></div></div>
+<div class="jx-actions"><button class="jx-btn jx-main-act" id="jxAddClient" type="button">＋ Cliente</button><button class="jx-btn" id="jxAddState" type="button">＋ Estado</button><button class="jx-btn" id="jxImport" type="button">Importar</button><button class="jx-btn" id="jxExportCsv" type="button">Exportar CSV</button><button class="jx-btn" id="jxExportJson" type="button">Respaldo JSON</button><button class="jx-btn" id="jxEditTexts" type="button">Editar textos</button><button class="jx-btn" id="jxUndo" type="button" hidden>Deshacer importación</button><span class="jx-savestate" id="jxSave"></span></div>
+<section class="jx-cards">
+ <div class="jx-card"><small>Clientes con próxima acción</small><div class="jx-num" id="jxAssigned">0</div></div>
+ <div class="jx-card jx-pending"><small>Pendientes · sin asignar</small><div class="jx-num" id="jxPending">0</div></div>
+ <div class="jx-card jx-active"><small>Total consolidado</small><div class="jx-num" id="jxTotal">0</div></div>
+ <div class="jx-card"><small>JalisCos configurados</small><div class="jx-num" id="jxJalCount">0</div><div class="jx-metric-sub" id="jxJalPct"></div></div>
+ <div class="jx-card"><small>Estados / acciones</small><div class="jx-num" id="jxStates">0</div></div>
+</section>
+<div class="jx-layout">
+ <section class="jx-panel"><h2>Distribución de clientes</h2><p class="jx-hint">Seleccioná una porción o una categoría para ver sus clientes. Tocá un cliente para editarlo, el tilde para marcarlo como pendiente y el lápiz ✎ para editar un estado.</p>
+  <label class="jx-toggle"><input type="checkbox" id="jxOnlyPend"> <span>Mostrar solo los clientes marcados como pendientes<span id="jxPendN"></span></span></label>
+  <div class="jx-chartwrap"><svg id="jxDonut" viewBox="0 0 260 260" role="img" aria-label="Gráfico circular interactivo"><circle cx="130" cy="130" r="92" fill="none" stroke="#253346" stroke-width="34"/><g id="jxSlices"></g><text x="130" y="125" text-anchor="middle" class="jx-center" id="jxCenterNum">100%</text><text x="130" y="146" text-anchor="middle" class="jx-centerlabel" id="jxCenterLabel">DEL TOTAL</text></svg><div class="jx-legend" id="jxLegend"></div></div>
+  <div class="jx-detail"><div class="jx-detailhead"><strong id="jxDetailTitle">Todos los clientes</strong><span id="jxDetailMeta"></span></div><div class="jx-clientlist" id="jxClientlist"></div></div>
+ </section>
+ <section class="jx-panel"><h2>Listado de seguimiento</h2><p class="jx-hint">Buscá por cliente o filtrá por estado.</p>
+  <div class="jx-toolbar"><input id="jxSearch" placeholder="Buscar cliente..." autocomplete="off"><select id="jxFilter"><option value="">Todos los estados</option></select></div>
+  <div class="jx-tablewrap"><table><thead><tr><th>Cliente</th><th>Próxima acción / estado</th><th>Clasificación</th><th>Observaciones</th><th></th></tr></thead><tbody id="jxTbody"></tbody></table></div>
+  <p class="jx-note"><span class="jx-flag">*</span> <span id="jxNote1"></span></p>
+ </section>
+</div>
+<p class="jx-note" id="jxNote2"></p>
+</div></section>
+</div></main></div>
+<dialog id="dJxCliente"><form id="fJxCliente"><h2 id="tJxCliente">Nuevo cliente</h2>
+  <label class="f">Cliente<input name="nombre" required maxlength="120"></label>
+  <label class="f">Próxima acción / estado<select name="estado"></select></label>
+  <label class="f">Observaciones<textarea name="obs" rows="4" maxlength="800" placeholder="Notas sobre este cliente"></textarea></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="pend"> Marcar como pendiente</label>
+  <div class="acts"><button type="button" class="btn del" id="delJxCliente" hidden>Eliminar</button><button type="button" class="btn" data-dclose>Cancelar</button><button class="btn primary">Guardar</button></div></form></dialog>
+<dialog id="dJxEstado"><form id="fJxEstado"><h2 id="tJxEstado">Nuevo estado</h2>
+  <label class="f">Nombre del estado<input name="nombre" required maxlength="80"></label>
+  <label class="f">Color<input name="color" type="color" style="height:42px;padding:3px"></label>
+  <div class="acts"><button type="button" class="btn del" id="delJxEstado" hidden>Eliminar estado</button><button type="button" class="btn" data-dclose>Cancelar</button><button class="btn primary">Guardar</button></div></form></dialog>
+<dialog id="dJxTextos"><form id="fJxTextos"><h2>Editar textos</h2>
+  <label class="f">Rótulo superior<input name="eyebrow" maxlength="80"></label>
+  <label class="f">Título<input name="title" maxlength="120"></label>
+  <label class="f">Subtítulo<input name="sub" maxlength="200"></label>
+  <label class="f">Etiqueta de corte<input name="tag" maxlength="120"></label>
+  <label class="f">Nota junto al listado<textarea name="note1" rows="3" maxlength="600"></textarea></label>
+  <label class="f">Nota final<textarea name="note2" rows="3" maxlength="600"></textarea></label>
+  <div class="acts"><button type="button" class="btn" data-dclose>Cancelar</button><button class="btn primary">Guardar</button></div></form></dialog>
+<dialog id="dJxImport"><form id="fJxImport" onsubmit="return false"><h2>Importar clientes</h2>
+  <p style="margin:0;color:#59687b;font-size:13px">Aceptado: Excel (.xlsx), CSV, JSON, un HTML como Jalisco.html, o filas pegadas desde Excel con dos columnas: <b>Cliente</b> y <b>Estado</b>. Un estado vacío o “sin asignar” se toma como pendiente.</p>
+  <label class="f">Archivo<input type="file" id="jxFile" accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.html,.htm"></label>
+  <label class="f">O pegá las filas acá<textarea id="jxPaste" rows="4" placeholder="Cliente&#9;Estado"></textarea></label>
+  <div class="f"><b>¿Qué hacer con lo importado?</b>
+   <label class="jx-radio"><input type="radio" name="jxMode" value="merge" checked><span><b>Agregar y actualizar:</b> los clientes que ya existen se actualizan (se pisa su estado) y los nuevos se agregan.</span></label>
+   <label class="jx-radio"><input type="radio" name="jxMode" value="replace"><span><b>Reemplazar todo:</b> se sobrescribe la lista actual de clientes con la importada.</span></label></div>
+  <div id="jxPreview" style="font-size:13px;color:#26384f;background:#f1f4f8;border-radius:9px;padding:10px 12px"></div>
+  <div class="acts"><button type="button" class="btn" data-dclose>Cancelar</button><button type="button" class="btn primary" id="jxApply" disabled>Aplicar importación</button></div></form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="gauss-shared.js"></script>
+<script>
+/* ---------- Seguimiento de clientes · Jalisco (editable, con importación) ---------- */
+const JKEY="gauss-jalisco-v1",JPREV="gauss-jalisco-prev-v1",JNS="http://www.w3.org/2000/svg";
+const JPAL=["#70c1b3","#8da9d5","#c49ae8","#e5a56f","#d9c36a","#9cabb9","#d98ba9","#4eb6a8","#648bd4","#a78bdb","#e0a14f","#7fc97f","#f08a8a","#6fb1d9"];
+const jEl=id=>document.getElementById(id);
+const jN=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const jPct=(n,t)=>(t?n/t*100:0).toFixed(1).replace(".",",");
+const esc=Gauss.esc,uid=Gauss.uid,toast=Gauss.toast;
+const JDEF={eyebrow:"Gauss · Seguimiento comercial",title:"Estado de clientes · Jalisco",sub:"Distribución por próxima acción y clientes pendientes de asignación",tag:"",note1:"",note2:""};
+let J={meta:{...JDEF},states:[],clients:[]},jSel="",jEditC=null,jEditS=null,jItems=[],jFile="";
+const jStStore=Gauss.Store("jalisco_states",{pk:"id",order:"position",toRow:(s,i)=>({id:s.id,name:s.name,color:s.color,is_pending:!!s.pending,is_jalisco:!!s.jalisco,position:i}),fromRow:r=>({id:r.id,name:r.name,color:r.color,pending:!!r.is_pending,jalisco:!!r.is_jalisco})});
+const jClStore=Gauss.Store("jalisco_clients",{pk:"id",order:"position",toRow:c=>({id:c.id,name:c.name,state_id:c.state,pend:!!c.pend,obs:c.obs||"",position:c.pos}),fromRow:r=>({id:r.id,name:r.name,state:r.state_id,pend:!!r.pend,obs:r.obs||"",pos:Number(r.position)||0})});
+let jRendered=false,jMetaLast="",jDirty=false,jPushing=false,jTimer=null,jSeq=0;
+const jNextPos=()=>Date.now()*1000+(jSeq++);
+function jStatus(t){const e=document.getElementById("jxSave");if(e)e.textContent=t}
+function jSave(){jDirty=true;jStatus("Guardando…");clearTimeout(jTimer);jTimer=setTimeout(jFlush,350);return true}
+async function jFlush(){
+  if(jPushing){jSave();return}
+  jPushing=true;
+  try{
+    J.clients.forEach(c=>{if(!c.pos)c.pos=jNextPos()});
+    await jStStore.push(J.states);await jClStore.push(J.clients);
+    const m=JSON.stringify(J.meta);
+    if(m!==jMetaLast){const {error}=await Gauss.client.from("jalisco_meta").upsert({id:1,...J.meta},{onConflict:"id"});if(error)throw new Error(error.message);jMetaLast=m}
+    jDirty=false;jStatus("Guardado en el tablero compartido");
+  }catch(e){jStatus("No se pudo guardar");toast("No se pudo guardar: "+e.message)}
+  jPushing=false;
+}
+async function jMetaLoad(){const {data,error}=await Gauss.client.from("jalisco_meta").select("*").eq("id",1).maybeSingle();if(error)throw new Error(error.message);return data?{eyebrow:data.eyebrow,title:data.title,sub:data.sub,tag:data.tag,note1:data.note1,note2:data.note2}:null}
+async function jReload(){
+  if(jDirty||jPushing)return;
+  const before=JSON.stringify(J);
+  const [st,cl,meta]=await Promise.all([jStStore.load(),jClStore.load(),jMetaLoad()]);
+  J.states=st;J.clients=cl;if(meta){J.meta=meta;jMetaLast=JSON.stringify(meta)}else{J.meta={...JDEF};jMetaLast=""}
+  if(!J.states.some(s=>s.pending))J.states.push({id:"pend",name:"Pendiente · sin asignar",color:"#e8c65b",pending:true});
+  if(JSON.stringify(J)!==before||!jRendered){jRendered=true;jRender()}
+}
+const jState=id=>J.states.find(s=>s.id===id);
+const jPend=()=>J.states.find(s=>s.pending);
+let jOnlyPend=false;
+const jList=()=>jOnlyPend?J.clients.filter(c=>c.pend):J.clients;
+const jCount=id=>jList().filter(c=>c.state===id).length;
+
+/* ----- dibujo ----- */
+function jRender(){jMeta();jCards();jDonut();jDetail();jFilterOpts();jTable();jEl("jxUndo").hidden=!localStorage.getItem(JPREV);jEl("jxOnlyPend").checked=jOnlyPend;jEl("jxPendN").textContent=" ("+J.clients.filter(c=>c.pend).length+")"}
+function jMeta(){const m=J.meta;jEl("jxEyebrow").textContent=m.eyebrow;jEl("jxTitle").textContent=m.title;jEl("jxSub").textContent=m.sub;jEl("jxTag").textContent=m.tag;jEl("jxNote1").textContent=m.note1;jEl("jxNote2").textContent=m.note2}
+function jCards(){
+  const t=J.clients.length,pend=J.clients.filter(c=>jState(c.state)&&jState(c.state).pending).length,jal=J.clients.filter(c=>jState(c.state)&&jState(c.state).jalisco).length;
+  jEl("jxAssigned").textContent=t-pend;jEl("jxPending").textContent=pend+"*";jEl("jxTotal").textContent=t+"*";
+  jEl("jxJalCount").textContent=jal;jEl("jxJalPct").textContent=jPct(jal,t)+"% del total";jEl("jxStates").textContent=J.states.length;
+}
+function jDonut(){
+  const total=J.clients.length,shown=jList().length,g=jEl("jxSlices");g.innerHTML="";let ang=0;
+  J.states.forEach(s=>{
+    const n=jCount(s.id);if(!n||!total)return;const v=n/total*360;let el;
+    if(v>=359.99){el=document.createElementNS(JNS,"circle");el.setAttribute("cx",130);el.setAttribute("cy",130);el.setAttribute("r",92)}
+    else{const p1=jPolar(130,130,92,ang),p2=jPolar(130,130,92,ang+v);el=document.createElementNS(JNS,"path");el.setAttribute("d",`M ${p1[0]} ${p1[1]} A 92 92 0 ${v>180?1:0} 1 ${p2[0]} ${p2[1]}`)}
+    ang+=v;el.setAttribute("fill","none");el.setAttribute("stroke",s.color);el.setAttribute("stroke-width","34");
+    el.setAttribute("class","jx-slice"+(jSel===s.id?" jx-selected":""));el.addEventListener("click",()=>jChoose(s.id));g.appendChild(el);
+  });
+  jEl("jxLegend").innerHTML=J.states.filter(s=>!jOnlyPend||jCount(s.id)>0).map(s=>`<div class="jx-legrow"><button class="jx-leg" data-st="${esc(s.id)}" type="button"><i class="jx-dot" style="background:${esc(s.color)}"></i><span>${esc(s.name)}</span><span class="jx-pct" title="${jOnlyPend?jPct(jCount(s.id),shown)+"% de los marcados como pendientes":""}">${jCount(s.id)} · ${jPct(jCount(s.id),total)}%</span></button><button class="jx-iconbtn" data-est="${esc(s.id)}" type="button" aria-label="Editar estado ${esc(s.name)}" title="Editar estado">✎</button></div>`).join("");
+  const act=jState(jSel);jEl("jxCenterNum").textContent=(act?jPct(jCount(act.id),total):jOnlyPend?jPct(shown,total):total?"100,0":"0,0")+"%";jEl("jxCenterLabel").textContent=(!act&&jOnlyPend)?"PENDIENTES DEL TOTAL":"DEL TOTAL";
+}
+function jPolar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return[cx+r*Math.cos(rad),cy+r*Math.sin(rad)]}
+function jDetail(){
+  const s=jState(jSel),list=s?jList().filter(c=>c.state===s.id):jList();
+  jEl("jxDetailTitle").textContent=s?s.name:(jOnlyPend?"Todos los pendientes marcados":"Todos los clientes");
+  jEl("jxDetailMeta").textContent=list.length+" clientes"+(jOnlyPend?" · "+jPct(list.length,J.clients.length)+"% del total":"")+(s&&s.pending?" · revisar asignación":"");
+  jEl("jxClientlist").innerHTML=list.map(c=>`<div class="jx-clientline"><label class="jx-pendchk" title="Marcar como pendiente"><input type="checkbox" data-pend="${esc(c.id)}" ${c.pend?"checked":""} aria-label="Marcar ${esc(c.name)} como pendiente"></label><button class="jx-client" data-cid="${esc(c.id)}" type="button" title="${esc(c.obs||"Editar cliente")}"><div>${esc(c.name)}${c.obs?" 📝":""}</div></button></div>`).join("");
+}
+function jFilterOpts(){const f=jEl("jxFilter");f.innerHTML='<option value="">Todos los estados</option>'+J.states.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");f.value=jSel}
+function jTable(){
+  const q=jN(jEl("jxSearch").value),f=jEl("jxFilter").value;
+  const rows=jList().map(c=>({c,s:jState(c.state)||jPend()})).filter(x=>(!f||x.s.id===f)&&(!q||jN(x.c.name).includes(q)||jN(x.s.name).includes(q)));
+  jEl("jxTbody").innerHTML=rows.map(({c,s})=>`<tr${c.pend?' class="jx-ispend"':""}><td><label class="jx-pendchk" title="Marcar como pendiente"><input type="checkbox" data-pend="${esc(c.id)}" ${c.pend?"checked":""} aria-label="Marcar ${esc(c.name)} como pendiente"></label>${esc(c.name)}</td><td>${esc(s.name)}</td><td><span class="jx-status ${s.pending?"jx-p":"jx-a"}">${s.pending?"Pendiente":"Con próxima acción"}</span></td><td class="jx-obs" data-obs="${esc(c.id)}" title="${esc(c.obs||"Agregar observación")}">${c.obs?esc(c.obs):'<span style="opacity:.55">Agregar…</span>'}</td><td class="jx-rowact"><button class="jx-editname" data-cid="${esc(c.id)}" type="button">Editar</button> <button class="jx-iconbtn" data-delc="${esc(c.id)}" type="button" aria-label="Eliminar ${esc(c.name)}" title="Eliminar">×</button></td></tr>`).join("")||'<tr><td colspan="5" class="jx-empty">No se encontraron clientes.</td></tr>';
+}
+function jChoose(id){jSel=jSel===id?"":id;jDonut();jDetail();jEl("jxFilter").value=jSel;jTable()}
+
+/* ----- clientes ----- */
+const dJC=jEl("dJxCliente"),fJC=jEl("fJxCliente");
+function jOpenClient(id){
+  const c=id?J.clients.find(x=>x.id===id):null;jEditC=c?c.id:null;
+  fJC.elements.estado.innerHTML=J.states.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  fJC.elements.nombre.value=c?c.name:"";fJC.elements.obs.value=c&&c.obs?c.obs:"";fJC.elements.pend.checked=!!(c&&c.pend);fJC.elements.estado.value=c?c.state:(jSel||jPend().id);
+  jEl("tJxCliente").textContent=c?"Editar cliente":"Nuevo cliente";
+  const d=jEl("delJxCliente");d.hidden=!c;delete d.dataset.sure;d.textContent="Eliminar";dJC.showModal();
+}
+fJC.addEventListener("submit",e=>{
+  e.preventDefault();const name=fJC.elements.nombre.value.trim();if(!name)return;
+  const obs=fJC.elements.obs.value.trim(),pend=fJC.elements.pend.checked;
+  if(jEditC){const c=J.clients.find(x=>x.id===jEditC);c.name=name;c.state=fJC.elements.estado.value;c.obs=obs;c.pend=pend}
+  else J.clients.push({id:uid(),name,state:fJC.elements.estado.value,obs,pend});
+  jSave();jRender();dJC.close();
+});
+jEl("delJxCliente").onclick=e=>{const d=e.currentTarget;if(!d.dataset.sure){d.dataset.sure="1";d.textContent="Confirmar eliminación";return}J.clients=J.clients.filter(x=>x.id!==jEditC);jSave();jRender();dJC.close()};
+
+/* ----- estados ----- */
+const dJS=jEl("dJxEstado"),fJS=jEl("fJxEstado");
+function jOpenState(id){
+  const s=id?jState(id):null;jEditS=s?s.id:null;
+  fJS.elements.nombre.value=s?s.name:"";fJS.elements.color.value=s?s.color:JPAL[J.states.length%JPAL.length];
+  jEl("tJxEstado").textContent=s?"Editar estado":"Nuevo estado";
+  const d=jEl("delJxEstado");d.hidden=!s||!!s.pending;delete d.dataset.sure;d.textContent="Eliminar estado";dJS.showModal();
+}
+fJS.addEventListener("submit",e=>{
+  e.preventDefault();const name=fJS.elements.nombre.value.trim();if(!name)return;
+  if(J.states.some(s=>s.id!==jEditS&&jN(s.name)===jN(name)))return toast("Ya existe un estado con ese nombre");
+  if(jEditS){const s=jState(jEditS);s.name=name;s.color=fJS.elements.color.value}
+  else J.states.push({id:uid(),name,color:fJS.elements.color.value});
+  jSave();jRender();dJS.close();
+});
+jEl("delJxEstado").onclick=e=>{
+  const d=e.currentTarget,n=jCount(jEditS);
+  if(!d.dataset.sure){d.dataset.sure="1";d.textContent=n?`Confirmar: sus ${n} clientes pasan a Pendiente`:"Confirmar eliminación";return}
+  const p=jPend();J.clients.forEach(c=>{if(c.state===jEditS)c.state=p.id});J.states=J.states.filter(s=>s.id!==jEditS);if(jSel===jEditS)jSel="";
+  jSave();jRender();dJS.close();
+};
+
+/* ----- textos ----- */
+const dJT=jEl("dJxTextos"),fJT=jEl("fJxTextos");
+jEl("jxEditTexts").onclick=()=>{["eyebrow","title","sub","tag","note1","note2"].forEach(k=>fJT.elements[k].value=J.meta[k]);dJT.showModal()};
+fJT.addEventListener("submit",e=>{e.preventDefault();["eyebrow","title","sub","tag","note1","note2"].forEach(k=>J.meta[k]=fJT.elements[k].value.trim());jSave();jRender();dJT.close()});
+
+/* ----- importación ----- */
+function jSplit(line,d){const out=[];let cur="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===d){out.push(cur);cur=""}else cur+=ch}out.push(cur);return out.map(x=>x.trim())}
+function jParseText(text){const lines=text.replace(/\r/g,"").split("\n").filter(l=>l.trim());if(!lines.length)return[];const d=["\t",";",","].map(x=>[x,lines[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];return lines.map(l=>jSplit(l,d))}
+function jRowsToItems(rows){
+  if(!rows.length)return[];let ci=0,si=1,start=0;const h=rows[0].map(jN);
+  const hc=h.findIndex(x=>/^(cliente|clientes|nombre|razon social|empresa)/.test(x)),hs=h.findIndex(x=>/(estado|accion|proxima)/.test(x)),ho=h.findIndex(x=>/(observ|comentario|nota)/.test(x)),hp=h.findIndex(x=>/^(pendiente|pendientemarcado|marcado)$/.test(x.replace(/\s+/g,"")));
+  if(hc>=0||hs>=0){start=1;ci=hc>=0?hc:(hs===0?1:0);si=hs>=0?hs:(ci===0?1:0)}
+  return rows.slice(start).map(r=>({name:String(r[ci]==null?"":r[ci]).trim(),state:String(r[si]==null?"":r[si]).trim(),obs:ho>=0?String(r[ho]==null?"":r[ho]).trim():undefined,pend:hp>=0?/^(si|sí|x|1|true|verdadero|pendiente)$/i.test(String(r[hp]==null?"":r[hp]).trim()):undefined})).filter(x=>x.name);
+}
+function jFromJson(o){
+  if(o&&Array.isArray(o.states)&&Array.isArray(o.clients))return o.clients.map(c=>{const s=o.states.find(x=>x.id===c.state)||{};return{name:c.name,state:s.name||"",color:s.color,obs:c.obs,pend:c.pend}}).filter(x=>x.name);
+  const arr=Array.isArray(o)?o:(o&&(o.clientes||o.clients));if(!Array.isArray(arr))throw new Error("el JSON no tiene una lista de clientes");
+  return arr.map(x=>({name:String(x.cliente||x.Cliente||x.name||"").trim(),state:String(x.estado||x.Estado||x.state||x["Próxima acción"]||"").trim()})).filter(x=>x.name);
+}
+function jFromHtml(t){
+  const m=t.match(/const\s+groups\s*=\s*(\[[\s\S]*?\]);\s*const\s+pendingNames\s*=\s*(\[[\s\S]*?\]);/);if(!m)throw new Error("no encontré los datos de clientes en el HTML");
+  const fix=s=>s.replace(/([{,]\s*)(state|color|clients)\s*:/g,'$1"$2":');
+  const groups=JSON.parse(fix(m[1])),pend=JSON.parse(m[2]);
+  return groups.flatMap(g=>g.clients.map(n=>({name:n,state:g.state,color:g.color}))).concat(pend.map(n=>({name:n,state:""})));
+}
+function jParseAny(text,name){
+  const n=(name||"").toLowerCase(),t=text.trim();
+  if(/\.html?$/.test(n)||/^<(!doctype|html)/i.test(t))return jFromHtml(text);
+  if(/\.json$/.test(n)||/^[\[{]/.test(t))return jFromJson(JSON.parse(t));
+  return jRowsToItems(jParseText(text));
+}
+function jLoadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("no se pudo cargar el lector de Excel"));document.head.appendChild(s)})}
+async function jReadFile(f){
+  if(/\.xlsx?$/i.test(f.name)){await jLoadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});return jRowsToItems(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""}))}
+  return jParseAny(await f.text(),f.name);
+}
+const jIsPend=l=>/^(|pendiente|sin asignar|pendiente\s*[·\-]\s*sin asignar|-|n\/a)$/.test(jN(l));
+function jRun(items,mode){
+  const D=JSON.parse(JSON.stringify(J)),pend=D.states.find(s=>s.pending),byName=new Map(D.states.map(s=>[jN(s.name),s]));
+  const st={leidos:items.length,nuevos:0,cambian:0,iguales:0,estadosNuevos:0};
+  const stateFor=(label,color)=>{if(jIsPend(label))return pend;const k=jN(label);let s=byName.get(k);if(!s){s={id:uid(),name:label,color:color||JPAL[D.states.length%JPAL.length]};D.states.push(s);byName.set(k,s);st.estadosNuevos++}return s};
+  const oldBy=new Map(D.clients.map(c=>[jN(c.name),c]));
+  if(mode==="replace")D.clients=[];
+  const idx=new Map(D.clients.map(c=>[jN(c.name),c]));
+  items.forEach(it=>{
+    const s=stateFor(it.state,it.color),k=jN(it.name),c=idx.get(k);
+    if(c){if(c.state!==s.id){c.state=s.id;st.cambian++}else st.iguales++;if(it.obs)c.obs=it.obs;if(it.pend!=null)c.pend=it.pend}
+    else{const o=mode==="replace"?oldBy.get(k):null,n={id:uid(),name:it.name,state:s.id,obs:it.obs||(o&&o.obs)||"",pend:it.pend!=null?it.pend:!!(o&&o.pend)};D.clients.push(n);idx.set(k,n);st.nuevos++}
+  });
+  return{D,st};
+}
+const dJI=jEl("dJxImport"),jMode=()=>document.querySelector('input[name="jxMode"]:checked').value;
+function jPlan(msg){
+  const box=jEl("jxPreview"),ap=jEl("jxApply");
+  if(msg){box.textContent=msg;ap.disabled=true;return}
+  if(!jItems.length){box.textContent="Todavía no hay datos para importar.";ap.disabled=true;return}
+  const {st}=jRun(jItems,jMode()),m=jMode()==="replace";
+  box.textContent=`Se leyeron ${st.leidos} filas${jFile?" de "+jFile:""}. `+(m?`Se reemplazarán los ${J.clients.length} clientes actuales por ${st.nuevos+st.iguales+st.cambian} del archivo. `:`Clientes nuevos: ${st.nuevos}. Con estado actualizado: ${st.cambian}. Sin cambios: ${st.iguales}. `)+`Estados nuevos: ${st.estadosNuevos}.`;
+  ap.disabled=false;
+}
+jEl("jxImport").onclick=()=>{jItems=[];jFile="";jEl("jxFile").value="";jEl("jxPaste").value="";jPlan();dJI.showModal()};
+jEl("jxFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;jFile=f.name;try{jItems=await jReadFile(f);jPlan()}catch(err){jItems=[];jPlan("No se pudo leer el archivo: "+err.message)}});
+jEl("jxPaste").addEventListener("input",e=>{jFile="";try{jItems=jParseAny(e.target.value,"");jPlan()}catch(err){jItems=[];jPlan("No se pudo interpretar el texto: "+err.message)}});
+document.querySelectorAll('input[name="jxMode"]').forEach(r=>r.addEventListener("change",()=>jPlan()));
+jEl("jxApply").onclick=()=>{
+  const {D}=jRun(jItems,jMode());
+  try{localStorage.setItem(JPREV,JSON.stringify(J))}catch(e){}
+  J=D;if(!jState(jSel))jSel="";jSave();jRender();dJI.close();toast("Importación aplicada. Podés deshacerla con “Deshacer importación”.");
+};
+jEl("jxUndo").onclick=()=>{try{const p=JSON.parse(localStorage.getItem(JPREV));if(p&&p.states&&p.clients){J=p;localStorage.removeItem(JPREV);jSel="";jSave();jRender();toast("Se restauró el estado anterior a la importación")}}catch(e){toast("No se pudo deshacer")}};
+
+/* ----- exportación ----- */
+function jDownload(name,data){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+const jDay=()=>new Date().toISOString().slice(0,10);
+jEl("jxExportCsv").onclick=()=>jDownload(`clientes-jalisco-${jDay()}.csv`,"\ufeff"+"Cliente;Estado;Observaciones;Pendiente\n"+J.clients.map(c=>`"${c.name.replace(/"/g,'""')}";"${(jState(c.state)||jPend()).name.replace(/"/g,'""')}";"${String(c.obs||"").replace(/"/g,'""')}";"${c.pend?"Sí":""}"`).join("\n"));
+jEl("jxExportJson").onclick=()=>jDownload(`respaldo-jalisco-${jDay()}.json`,JSON.stringify(J,null,2));
+
+/* ----- eventos generales ----- */
+jEl("v-jalisco").addEventListener("click",e=>{
+  const od=e.target.closest("[data-obs]");if(od)return jOpenClient(od.dataset.obs);
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.st)return jChoose(b.dataset.st);
+  if(b.dataset.est)return jOpenState(b.dataset.est);
+  if(b.dataset.cid)return jOpenClient(b.dataset.cid);
+  if(b.dataset.delc){
+    if(!b.dataset.sure){b.dataset.sure="1";b.textContent="¿Eliminar?";b.classList.add("jx-sure");setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.textContent="×";b.classList.remove("jx-sure")}},4000);return}
+    J.clients=J.clients.filter(c=>c.id!==b.dataset.delc);jSave();jRender();return;
+  }
+  if(b.id==="jxAddClient")jOpenClient(null);
+  if(b.id==="jxAddState")jOpenState(null);
+});
+jEl("jxSearch").addEventListener("input",jTable);
+jEl("v-jalisco").addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pend){const c=J.clients.find(x=>x.id===t.dataset.pend);if(c){c.pend=t.checked;jSave();jRender()}return}if(t.id==="jxOnlyPend"){jOnlyPend=t.checked;jRender()}});
+jEl("jxFilter").addEventListener("change",e=>{jSel=e.target.value;jDonut();jDetail();jTable()});
+
+document.querySelectorAll("[data-dclose]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+let jBooted=false;
+Gauss.boot({active:"jalisco",async onReady(){if(!jBooted){jBooted=true;Gauss.live("jal",["jalisco_states","jalisco_clients","jalisco_meta"],()=>jReload().catch(()=>{}))}await jReload()}});
+
+</script>
+</body></html>
