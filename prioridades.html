@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prioridades Gestión Gauss · Gauss Sistemas</title>
+<link rel="stylesheet" href="gauss.css">
+<style></style></head><body class="">
+<div class="gate" id="gate" hidden></div>
+<div class="app" id="app" hidden><aside class="sidebar" id="side"></aside><main class="main"><div class="wrap">
+<div class="head"><div><div class="eyebrow">EQUIPO DE SOPORTE</div><h1>Prioridades Gestión Gauss</h1><p class="intro">Las tarjetas nuevas entran sin prioridad: arrastralas a la columna que corresponda.</p></div><div class="toolbar"><span class="savestate" id="saveState"></span><input id="filtro" class="kfilter" type="search" placeholder="Buscar por nombre, número o responsable" aria-label="Filtrar tarjetas"><button class="btn" id="nuevaPrioridad" type="button">＋ Nueva prioridad</button><button class="btn primary" id="nuevaTarjeta">＋ Nueva tarjeta</button></div></div>
+<div class="board" id="kanban" style="margin-top:24px"></div>
+<div class="footnote">Las tarjetas se comparten con todo el equipo y se guardan en Supabase. Para cambiar una tarjeta de columna, arrastrala o usá las flechas ‹ ›.</div>
+</div></main></div>
+<dialog id="dTarjeta"><form id="fTarjeta">
+  <h2 id="tTarjeta">Nueva tarjeta</h2>
+  <label class="f">Título<input name="titulo" required maxlength="120"></label>
+  <label class="f">Descripción<textarea name="desc" rows="6" maxlength="1500"></textarea></label>
+  <label class="f">Prioridad<select name="pri"></select></label>
+  <label class="f">Responsable<select name="resp"></select></label>
+  <label class="f">Fecha límite (opcional)<input type="date" name="fecha"></label>
+  <label class="f">Número / origen (opcional)<input name="origen" maxlength="80" placeholder="Ej.: Devolución #32"></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="revisar"> Marcar con la bandera “Revisar”</label>
+  <div class="acts"><button type="button" class="btn del" id="delTarjeta" hidden>Eliminar</button><button type="button" class="btn" data-dclose>Cancelar</button><button class="btn primary">Guardar tarjeta</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="gauss-shared.js"></script>
+<script>
+/* Prioridades Gestión Gauss · tarjetas por prioridad con datos compartidos en Supabase */
+(function () {
+  const G = window.Gauss, esc = G.esc, uid = G.uid, toast = G.toast, $ = s => document.querySelector(s);
+  const EQUIPO = ["Fabrizio Berto", "Estefania Nasrala", "Alejandra Corredor"];
+  const DEFAULT_COLS = [["sin", "Sin prioridad"], ["alta", "Prioridad alta"], ["media", "Prioridad media"], ["baja", "Prioridad baja"], ["resuelto", "Resuelto"], ["parcial", "Resuelto parcialmente"]];
+  const KNOWN = ["sin", "alta", "media", "baja", "resuelto", "parcial"];
+  const CPAL = [["#0f8b8d", "#e0f3f3"], ["#b5527a", "#f8e8ef"], ["#5a7d2a", "#eaf2dc"], ["#a85d2f", "#f6e7dc"]];
+  const fdate = d => d ? d.split("-").reverse().join("/") : "";
+  const hoy = () => new Date().toLocaleDateString("sv");
+  const norm0 = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  let COLS = [], CARDS = [], ready = false, dirty = false, pushing = false, editId = null, dragId = null, timer = null;
+  const colStore = G.Store("priority_columns", { pk: "id", order: "position", toRow: (c, i) => ({ id: c.id, name: c.name, position: c.pos != null ? c.pos : i }), fromRow: r => ({ id: r.id, name: r.name, pos: r.position }) });
+  const cardStore = G.Store("priority_cards", {
+    pk: "id", order: "position",
+    toRow: t => ({ id: t.id, title: t.titulo, description: t.desc || "", priority: t.pri, responsible: t.resp || null, due_date: t.fecha || null, origin: t.origen || null, review: !!t.revisar, position: Math.round(Number(t.ord) || 0) }),
+    fromRow: r => ({ id: r.id, titulo: r.title, desc: r.description || "", pri: r.priority, resp: r.responsible || "", fecha: r.due_date || "", origen: r.origin || "", revisar: !!r.review, ord: Number(r.position) || 0 })
+  });
+
+  function setState(t) { const e = $("#saveState"); if (e) e.textContent = t; }
+  function queueSave() { dirty = true; setState("Guardando…"); clearTimeout(timer); timer = setTimeout(flush, 350); }
+  async function flush() {
+    if (pushing) { queueSave(); return; }
+    pushing = true;
+    try {
+      COLS.forEach((c, i) => { c.pos = i; });
+      await colStore.push(COLS); await cardStore.push(CARDS);
+      dirty = false; setState("Guardado en el tablero compartido");
+    } catch (e) { setState("No se pudo guardar"); toast("No se pudo guardar: " + e.message); }
+    pushing = false;
+  }
+  async function reload() {
+    if (dirty || pushing) return;
+    const before = JSON.stringify([COLS, CARDS]);
+    COLS = await colStore.load(); CARDS = await cardStore.load();
+    if (!COLS.length) { COLS = DEFAULT_COLS.map(([id, name], i) => ({ id, name, pos: i })); await colStore.push(COLS); }
+    CARDS.forEach(t => { if (!COLS.some(c => c.id === t.pri)) COLS.push({ id: t.pri, name: String(t.pri), pos: COLS.length }); });
+    if (JSON.stringify([COLS, CARDS]) !== before) render();
+  }
+
+  const colStyle = k => { if (KNOWN.includes(k)) return ""; const i = COLS.filter(c => !KNOWN.includes(c.id)).findIndex(c => c.id === k), c = CPAL[(i < 0 ? 0 : i) % CPAL.length]; return ` style="--c:${c[0]};--cb:${c[1]}"`; };
+  function cardMatch(t) {
+    const q = norm0($("#filtro").value).trim(); if (!q) return true;
+    if (/^#?\d+$/.test(q)) { const n = q.replace("#", ""); return new RegExp("#" + n + "(?!\\d)").test(String(t.origen || "")); }
+    return norm0((t.titulo || "") + " " + (t.origen || "") + " " + (t.resp || "")).includes(q);
+  }
+  function cardHtml(t) {
+    const late = t.fecha && t.fecha < hoy();
+    return `<article class="kcard" draggable="true" data-id="${esc(t.id)}"><button class="kdel" data-del type="button" aria-label="Eliminar tarjeta" title="Eliminar tarjeta">×</button><h4>${esc(t.titulo)}</h4>${t.desc ? `<p>${esc(t.desc)}</p>` : ""}<div class="meta">${t.revisar ? `<span class="chip rev" data-flag title="Para revisar: tocá la bandera para quitarla">⚑ Revisar</span>` : ""}${t.origen ? `<span class="chip">${esc(t.origen)}</span>` : ""}${t.resp ? `<span class="chip">${esc(t.resp)}</span>` : ""}${t.fecha ? `<span class="chip${late ? " late" : ""}">${late ? "Vencida · " : ""}${fdate(t.fecha)}</span>` : ""}<span class="mv"><button data-mv="-1" aria-label="Mover a la columna anterior">‹</button><button data-mv="1" aria-label="Mover a la columna siguiente">›</button></span></div></article>`;
+  }
+  function render() {
+    $("#kanban").innerHTML = COLS.map(c => {
+      const t = CARDS.filter(x => x.pri === c.id && cardMatch(x)).sort((a, b) => a.ord - b.ord);
+      return `<section class="col ${esc(c.id)}" data-pri="${esc(c.id)}"${colStyle(c.id)}><header><h3>${esc(c.name)}</h3><span class="cnt">${t.length}</span><button class="kadd kedit" data-edit-col="${esc(c.id)}" aria-label="Renombrar la columna ${esc(c.name)}" title="Renombrar">✎</button><button class="kadd" data-add="${esc(c.id)}" aria-label="Nueva tarjeta en ${esc(c.name.toLowerCase())}">+</button></header><div class="list">${t.map(cardHtml).join("") || '<p class="kempty">Sin tarjetas. Creá una o arrastrala hasta acá.</p>'}</div></section>`;
+    }).join("");
+  }
+
+  function editCol(id) {
+    const c = COLS.find(x => x.id === id), sec = $("#kanban").querySelector(`.col[data-pri="${id}"]`); if (!c || !sec) return;
+    const h = sec.querySelector("h3"), inp = document.createElement("input");
+    inp.value = c.name; inp.maxLength = 60; inp.setAttribute("aria-label", "Nombre de la prioridad");
+    inp.style.cssText = "flex:1;min-width:0;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px";
+    h.replaceWith(inp); inp.focus(); inp.select();
+    let done = false; const fin = ok => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v) { c.name = v; queueSave(); } render(); };
+    inp.onkeydown = e => { if (e.key === "Enter") fin(true); if (e.key === "Escape") fin(false); }; inp.onblur = () => fin(true);
+  }
+
+  const dT = $("#dTarjeta"), fT = $("#fTarjeta");
+  function openCard(id, pri) {
+    const t = CARDS.find(x => x.id === id); editId = t ? t.id : null;
+    fT.elements.pri.innerHTML = COLS.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+    fT.elements.resp.innerHTML = `<option value="">Sin asignar</option>` + EQUIPO.map(n => `<option>${esc(n)}</option>`).join("");
+    fT.elements.titulo.value = t ? t.titulo : ""; fT.elements.desc.value = t ? t.desc : ""; fT.elements.pri.value = t ? t.pri : (pri || COLS[0].id);
+    fT.elements.resp.value = t ? t.resp : ""; fT.elements.fecha.value = t ? t.fecha : ""; fT.elements.origen.value = t ? t.origen : ""; fT.elements.revisar.checked = !!(t && t.revisar);
+    $("#tTarjeta").textContent = t ? "Editar tarjeta" : "Nueva tarjeta";
+    const d = $("#delTarjeta"); d.hidden = !t; delete d.dataset.sure; d.textContent = "Eliminar"; dT.showModal();
+  }
+  fT.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = { titulo: fT.elements.titulo.value.trim(), desc: fT.elements.desc.value.trim(), pri: fT.elements.pri.value, resp: fT.elements.resp.value, fecha: fT.elements.fecha.value, origen: fT.elements.origen.value.trim(), revisar: fT.elements.revisar.checked };
+    if (!d.titulo) return;
+    if (editId) { Object.assign(CARDS.find(x => x.id === editId), d); } else CARDS.push({ id: uid(), ...d, ord: Date.now() });
+    queueSave(); render(); dT.close();
+  });
+  $("#delTarjeta").onclick = e => { const d = e.currentTarget; if (!d.dataset.sure) { d.dataset.sure = "1"; d.textContent = "Confirmar eliminación"; return; } CARDS = CARDS.filter(x => x.id !== editId); queueSave(); render(); dT.close(); };
+  document.querySelectorAll("[data-dclose]").forEach(b => b.onclick = () => b.closest("dialog").close());
+  $("#nuevaTarjeta").onclick = () => openCard(null);
+  $("#nuevaPrioridad").onclick = () => { const id = "p-" + Date.now().toString(36); COLS.push({ id, name: "Nueva prioridad", pos: COLS.length }); queueSave(); render(); editCol(id); };
+  $("#filtro").addEventListener("input", render);
+
+  const kb = $("#kanban");
+  kb.addEventListener("click", e => {
+    const dl = e.target.closest("[data-del]");
+    if (dl) {
+      if (!dl.dataset.sure) { dl.dataset.sure = "1"; dl.textContent = "¿Eliminar?"; dl.classList.add("sure"); setTimeout(() => { if (dl.isConnected && dl.dataset.sure) { delete dl.dataset.sure; dl.textContent = "×"; dl.classList.remove("sure"); } }, 4000); return; }
+      const id = dl.closest(".kcard").dataset.id; CARDS = CARDS.filter(x => x.id !== id); queueSave(); render(); return;
+    }
+    const ec = e.target.closest("[data-edit-col]"); if (ec) return editCol(ec.dataset.editCol);
+    const fl = e.target.closest("[data-flag]");
+    if (fl) { const t = CARDS.find(x => x.id === fl.closest(".kcard").dataset.id); if (t) { t.revisar = false; queueSave(); render(); } return; }
+    const add = e.target.closest("[data-add]"); if (add) return openCard(null, add.dataset.add);
+    const card = e.target.closest(".kcard"); if (!card) return;
+    const mv = e.target.closest("[data-mv]");
+    if (mv) { const t = CARDS.find(x => x.id === card.dataset.id), i = COLS.findIndex(c => c.id === t.pri) + Number(mv.dataset.mv); if (i >= 0 && i < COLS.length) { t.pri = COLS[i].id; t.ord = Date.now(); queueSave(); render(); } return; }
+    openCard(card.dataset.id);
+  });
+  kb.addEventListener("dragstart", e => { const c = e.target.closest(".kcard"); if (!c) return; dragId = c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId); });
+  kb.addEventListener("dragend", () => { dragId = null; render(); });
+  kb.addEventListener("dragover", e => { const c = e.target.closest(".col"); if (c && dragId) { e.preventDefault(); kb.querySelectorAll(".col").forEach(x => x.classList.toggle("over", x === c)); } });
+  kb.addEventListener("drop", e => { const c = e.target.closest(".col"); if (!c || !dragId) return; e.preventDefault(); const t = CARDS.find(x => x.id === dragId); if (t) { t.pri = c.dataset.pri; t.ord = Date.now(); queueSave(); } dragId = null; render(); });
+
+  G.boot({
+    active: "prioridades",
+    async onReady() {
+      if (!ready) { ready = true; G.live("prio", ["priority_columns", "priority_cards"], () => reload().catch(() => {})); }
+      await reload();
+    }
+  });
+})();
+
+</script>
+</body></html>
